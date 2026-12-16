@@ -1,0 +1,583 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LAZUMed (Mobile) — LAZUverse Personal Hub</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="870c49111b8ee21f===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#0F7657',
+        'on-success': '#FFFFFF',
+        'success-container': '#E3F6EE',
+        'on-success-container': '#0B5B43',
+        'warning': '#925400',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF0D6',
+        'on-warning-container': '#6B3D00',
+        'light-primary': '#434A77',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#5B6291',
+        'light-on-primary-container': '#DFE1FF',
+        'light-secondary': '#5D5B7D',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DAD6FE',
+        'light-on-secondary-container': '#5E5B7E',
+        'light-tertiary': '#705C1D',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#C2A962',
+        'light-on-tertiary-container': '#4F3D00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#191B23',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D8D9E5',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F3FE',
+        'light-surface-container': '#ECEDF9',
+        'light-surface-container-high': '#E7E7F3',
+        'light-surface-container-highest': '#E1E2ED',
+        'light-on-surface': '#191B23',
+        'light-surface-variant': '#E3E1EC',
+        'light-on-surface-variant': '#46464F',
+        'light-outline': '#767680',
+        'light-outline-variant': '#C7C5D0',
+        'light-inverse-surface': '#2E3039',
+        'light-inverse-on-surface': '#EFF0FC',
+        'light-inverse-primary': '#BDC3F8',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#BDC3F8',
+        'dark-on-primary': '#262D58',
+        'dark-primary-container': '#5B6291',
+        'dark-on-primary-container': '#DFE1FF',
+        'dark-secondary': '#C6C2EA',
+        'dark-on-secondary': '#2F2D4C',
+        'dark-secondary-container': '#4A4869',
+        'dark-on-secondary-container': '#BCB8DF',
+        'dark-tertiary': '#DFC47A',
+        'dark-on-tertiary': '#3D2F00',
+        'dark-tertiary-container': '#C2A962',
+        'dark-on-tertiary-container': '#4F3D00',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E1E2ED',
+        'dark-surface': '#11131B',
+        'dark-surface-dim': '#11131B',
+        'dark-surface-bright': '#363942',
+        'dark-surface-container-lowest': '#0B0E16',
+        'dark-surface-container-low': '#191B23',
+        'dark-surface-container': '#1D1F28',
+        'dark-surface-container-high': '#272A32',
+        'dark-surface-container-highest': '#32343D',
+        'dark-on-surface': '#E1E2ED',
+        'dark-surface-variant': '#46464F',
+        'dark-on-surface-variant': '#C7C5D0',
+        'dark-outline': '#909099',
+        'dark-outline-variant': '#46464F',
+        'dark-inverse-surface': '#E1E2ED',
+        'dark-inverse-on-surface': '#2E3039',
+        'dark-inverse-primary': '#545B8A',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Encode Sans"', 'sans-serif'],
+        'label': ['"Encode Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@500;600;700&amp;family=Encode+Sans:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen bg-light-surface text-light-on-surface font-body">
+  <div class="min-h-screen flex flex-col bg-light-surface">
+    <!-- Atmospheric Top Band (Mobile Shell) -->
+    <div class="bg-gradient-to-b from-light-primary to-light-primary-container pb-16">
+      <header class="px-4 pt-4 pb-3 flex items-center justify-between gap-2">
+        <a href="../overview-mobile/PersonalDashboardMobile.html" class="inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-on-primary rounded-full pr-1">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-primary shadow-sm">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">auto_awesome</span>
+          </span>
+          <span class="font-headline text-title-md text-light-on-primary" data-design-text-token="title-md">LAZUverse</span>
+        </a>
+        <div class="flex items-center gap-2">
+          <a href="../health-tracker/HealthTracker.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Switch to web view" title="Switch to web view" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-primary border border-light-on-primary/20 text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">desktop_windows</span>
+          </a>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search modules" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-primary border border-light-on-primary/20 text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+          </button>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-primary border border-light-on-primary/20 text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Unread updates" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-light-error ring-2 ring-light-primary"></span>
+          </button>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAIuebbBnAsV9YSgIMot6A4SFLYdGF1e73Frsl3RkGlIZ-KD1o1MGIShquijgvNJAb-zmckttIcvekzMDyO75E-6cCnDMA8EhO1r6p13SmOWRCFUqiv-yrutyTyH9EylHVGVll2cMCehcnEX1QSJf3axf4DiNO9lT6yiMHON79w-D4C2osFtLnYSU4wDShBvWINl2D6HzEqU0uC4aX-beN0kUiQJMw7cK-5r7XuXvERrv1KGoI" alt="Raka Pratama profile photo" class="w-9 h-9 rounded-full object-cover border-2 border-light-surface-container-lowest shadow-sm" data-stitch-original-src="635c8aef4e2e4590===../../images/avatar_user.jpg">
+        </div>
+      </header>
+
+      <!-- Compact Icon-Only Mobile Pill Navigation -->
+      <div class="px-4 pb-3">
+        <nav aria-label="Primary" class="w-full grid grid-cols-6 gap-1 p-1 rounded-full bg-light-primary border border-light-on-primary/20 shadow-sm">
+          <a href="../overview-mobile/PersonalDashboardMobile.html" aria-label="Overview" title="Overview" class="flex items-center justify-center h-9 rounded-full text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+          </a>
+          <a href="../fitness-tracker-mobile/FitnessTrackerMobile.html" aria-label="LAZUFit" title="LAZUFit" class="flex items-center justify-center h-9 rounded-full text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fitness_center</span>
+          </a>
+          <a href="../diet-tracker-mobile/DietTrackerMobile.html" aria-label="LAZUEat" title="LAZUEat" class="flex items-center justify-center h-9 rounded-full text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">restaurant</span>
+          </a>
+          <a href="HealthTrackerMobile.html" aria-current="page" aria-label="LAZUMed" title="LAZUMed" class="flex items-center justify-center h-9 rounded-full bg-light-surface-container-lowest text-light-primary shadow-sm">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">monitor_heart</span>
+          </a>
+          <a href="../feeling-tracker-mobile/FeelingTrackerMobile.html" aria-label="LAZUMind" title="LAZUMind" class="flex items-center justify-center h-9 rounded-full text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">mood</span>
+          </a>
+          <a href="../professional-dashboard-mobile/ProfessionalDashboardMobile.html" aria-label="LAZUWork" title="LAZUWork" class="flex items-center justify-center h-9 rounded-full text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">work</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Title & Action Controls -->
+      <section class="px-4 pt-2 flex flex-col gap-3">
+        <div class="flex flex-col gap-1">
+          <h1 class="font-display text-headline-lg text-light-on-primary text-balance" data-design-text-token="headline-lg">LAZUMed</h1>
+          <p class="font-body text-body-sm text-light-on-primary-container text-pretty" data-design-text-token="body-sm">Review your MCU results, lab biomarkers, vitals, and clinical history.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="toggle-quick-input" type="button" aria-expanded="false" aria-controls="quick-input-panel" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full bg-light-primary border border-light-on-primary/30 text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Quick Input</span>
+          </button>
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-light-surface-container-lowest text-light-primary shadow-sm hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload_file</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Upload MCU Report</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Main Mobile Stack -->
+    <main class="w-full mx-auto px-4 -mt-10 pb-10 flex-1 flex flex-col gap-3.5">
+      <!-- Collapsible Quick Input Panel -->
+      <section id="quick-input-panel" hidden class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/80 p-4 shadow-md flex flex-col gap-3">
+        <header class="flex items-center justify-between gap-2 pb-2.5 border-b border-light-outline-variant/40">
+          <div>
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Quick Health &amp; MCU Input</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Update vitals &amp; metabolic markers.</p>
+          </div>
+          <button type="button" id="close-quick-input" aria-label="Close quick input" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </header>
+        <form id="quick-vitals-form" class="grid grid-cols-2 gap-2.5 items-end">
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Blood Pressure</span>
+            <input type="text" name="bp" value="118/76" class="rounded-DEFAULT border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-sm px-3 py-2 tabular-nums focus:border-light-primary focus:ring-light-primary">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Resting HR</span>
+            <input type="text" name="hr" value="58 bpm" class="rounded-DEFAULT border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-sm px-3 py-2 tabular-nums focus:border-light-primary focus:ring-light-primary">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">SpO2</span>
+            <input type="text" name="spo2" value="99%" class="rounded-DEFAULT border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-sm px-3 py-2 tabular-nums focus:border-light-primary focus:ring-light-primary">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">BMI</span>
+            <input type="text" name="bmi" value="22.4" class="rounded-DEFAULT border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-sm px-3 py-2 tabular-nums focus:border-light-primary focus:ring-light-primary">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Glucose</span>
+            <input type="text" name="glucose" value="88 mg/dL" class="rounded-DEFAULT border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-sm px-3 py-2 tabular-nums focus:border-light-primary focus:ring-light-primary">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">HbA1c</span>
+            <input type="text" name="hba1c" value="5.1%" class="rounded-DEFAULT border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-sm px-3 py-2 tabular-nums focus:border-light-primary focus:ring-light-primary">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Cholesterol</span>
+            <input type="text" name="chol" value="178 mg/dL" class="rounded-DEFAULT border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-sm px-3 py-2 tabular-nums focus:border-light-primary focus:ring-light-primary">
+          </label>
+          <button type="submit" class="px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container transition-colors duration-state-change">Apply</button>
+        </form>
+      </section>
+
+      <!-- Latest MCU Summary Card -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-xl bg-gradient-to-br from-light-primary-container to-light-primary text-light-on-primary p-4 shadow-md flex flex-col gap-3">
+        <header class="flex flex-col gap-0.5">
+          <h2 class="font-title text-title-md text-light-on-primary" data-design-text-token="title-md">Annual MCU: Normal</h2>
+          <p class="font-body text-body-sm text-light-on-primary-container" data-design-text-token="body-sm">RS Pondok Indah · Nov 28, 2026</p>
+        </header>
+        <p class="font-body text-body-sm text-light-on-primary-container text-pretty" data-design-text-token="body-sm">13 of 14 metabolic, cardiac, and blood panel markers are in optimal range. Vitamin D slightly low.</p>
+        <footer class="flex items-center">
+          <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest text-light-primary font-label text-label-sm hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span>
+            <span data-design-text-token="label-sm">Download MCU PDF</span>
+          </button>
+        </footer>
+      </article>
+
+      <!-- Clinical Vitals Snapshot -->
+      <article id="clinical-vitals-card" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/60 p-4 shadow-sm flex flex-col gap-3">
+        <header class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Clinical Vitals</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Recorded Nov 28, 2026</p>
+          </div>
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container shrink-0">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Optimal</span>
+          </span>
+        </header>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="p-3 rounded-DEFAULT bg-light-surface-container-low">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Blood Pressure</span>
+            <p class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">118/76</p>
+          </div>
+          <div class="p-3 rounded-DEFAULT bg-light-surface-container-low">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Resting HR</span>
+            <p class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">58 bpm</p>
+          </div>
+          <div class="p-3 rounded-DEFAULT bg-light-surface-container-low">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">SpO2</span>
+            <p class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">99%</p>
+          </div>
+          <div class="p-3 rounded-DEFAULT bg-light-surface-container-low">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">BMI</span>
+            <p class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">22.4</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Metabolic Summary -->
+      <article id="metabolic-summary-card" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/60 p-4 shadow-sm flex flex-col gap-3">
+        <header class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Metabolic Summary</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Fasting lab panel</p>
+          </div>
+          <span class="font-mono text-mono-md text-light-on-surface-variant shrink-0" data-design-text-token="mono-md">Blood Type O+</span>
+        </header>
+        <ul class="flex flex-col gap-2">
+          <li class="flex items-center justify-between p-2.5 rounded-DEFAULT bg-light-surface-container-low">
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Fasting Glucose</span>
+            <span class="font-mono text-mono-md text-on-success-container tabular-nums" data-design-text-token="mono-md">88 mg/dL</span>
+          </li>
+          <li class="flex items-center justify-between p-2.5 rounded-DEFAULT bg-light-surface-container-low">
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">HbA1c</span>
+            <span class="font-mono text-mono-md text-on-success-container tabular-nums" data-design-text-token="mono-md">5.1%</span>
+          </li>
+          <li class="flex items-center justify-between p-2.5 rounded-DEFAULT bg-light-surface-container-low">
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Total Cholesterol</span>
+            <span class="font-mono text-mono-md text-on-success-container tabular-nums" data-design-text-token="mono-md">178 mg/dL</span>
+          </li>
+        </ul>
+      </article>
+
+      <!-- Detailed MCU Lab Biomarkers -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/60 p-4 shadow-sm flex flex-col gap-3">
+        <header>
+          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">MCU Lab Biomarkers</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Detailed panel from Nov 28, 2026 check-up</p>
+        </header>
+        <ul id="biomarkers-list" class="flex flex-col gap-2.5">
+          <li class="flex items-start justify-between gap-2 p-3 rounded-DEFAULT bg-light-surface-container-low">
+            <div>
+              <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">LDL / HDL Cholesterol</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">LDL 98 mg/dL (&lt;100) · HDL 62 mg/dL (&gt;40)</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Normal</span>
+          </li>
+          <li class="flex items-start justify-between gap-2 p-3 rounded-DEFAULT bg-light-surface-container-low">
+            <div>
+              <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Liver Function (SGOT / SGPT)</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">SGOT 21 U/L · SGPT 24 U/L (Ref: &lt;35)</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Normal</span>
+          </li>
+          <li class="flex items-start justify-between gap-2 p-3 rounded-DEFAULT bg-light-surface-container-low">
+            <div>
+              <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Kidney Function (Creatinine / eGFR)</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">Creatinine 0.92 mg/dL · eGFR 104 mL/min</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Normal</span>
+          </li>
+          <li class="flex items-start justify-between gap-2 p-3 rounded-DEFAULT bg-light-surface-container-low">
+            <div>
+              <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Vitamin D (25-OH)</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">24 ng/mL (Target: 30–50 ng/mL)</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Borderline</span>
+          </li>
+        </ul>
+      </article>
+
+      <!-- Medical Record History -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/60 p-4 shadow-sm flex flex-col gap-3">
+        <header>
+          <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Medical Record History</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Consultations, vaccines &amp; notes</p>
+        </header>
+        <ul id="history-list" class="flex flex-col gap-2.5">
+          <li class="flex items-center justify-between gap-2.5 p-2.5 rounded-DEFAULT bg-light-surface-container-low">
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary text-light-on-primary shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">clinical_notes</span>
+              </span>
+              <div>
+                <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Executive MCU 2026</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">dr. Hendra Wijaya · Nov 28</p>
+              </div>
+            </div>
+            <span class="font-mono text-mono-md text-light-primary shrink-0" data-design-text-token="mono-md">PDF</span>
+          </li>
+          <li class="flex items-center justify-between gap-2.5 p-2.5 rounded-DEFAULT bg-light-surface-container-low">
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-success text-on-success shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">vaccines</span>
+              </span>
+              <div>
+                <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Influenza Quadrivalent</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Klinik Medika · Oct 12</p>
+              </div>
+            </div>
+            <span class="font-label text-label-sm text-on-success-container shrink-0" data-design-text-token="label-sm">Verified</span>
+          </li>
+          <li class="flex items-center justify-between gap-2.5 p-2.5 rounded-DEFAULT bg-light-surface-container-low">
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-secondary text-light-on-secondary shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">dentistry</span>
+              </span>
+              <div>
+                <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Dental Scaling &amp; Check</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">drg. Nadia · Sep 04</p>
+              </div>
+            </div>
+            <span class="font-label text-label-sm text-light-on-surface-variant shrink-0" data-design-text-token="label-sm">Done</span>
+          </li>
+          <li class="flex items-center justify-between gap-2.5 p-2.5 rounded-DEFAULT bg-light-surface-container-low">
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-tertiary text-light-on-tertiary shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">medication</span>
+              </span>
+              <div>
+                <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Vitamin D3 2000 IU</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Daily supplement · Active</p>
+              </div>
+            </div>
+            <span class="font-label text-label-sm text-on-warning-container shrink-0" data-design-text-token="label-sm">90 days</span>
+          </li>
+        </ul>
+      </article>
+    </main>
+  </div>
+
+  <!-- Add Medical / MCU Record Modal -->
+  <div id="health-modal" hidden class="fixed inset-0 z-50 flex items-center justify-center bg-light-scrim/50 p-4" role="dialog" aria-modal="true" aria-labelledby="health-modal-title">
+    <div class="w-full max-w-sm rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-5 shadow-xl flex flex-col gap-4">
+      <header class="flex items-center justify-between">
+        <div>
+          <h2 id="health-modal-title" class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Add Medical / MCU Record</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Log a new lab biomarker, MCU report, or consultation.</p>
+        </div>
+        <button type="button" data-close-modal aria-label="Close modal" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <form id="health-form" class="flex flex-col gap-3">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Record Category</span>
+          <select name="category" class="rounded-DEFAULT border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-sm px-3 py-2 focus:border-light-primary focus:ring-light-primary">
+            <option value="biomarker">MCU Lab Biomarker</option>
+            <option value="history">Consultation / Vaccine</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Test or Visit Title</span>
+          <input type="text" name="title" required placeholder="e.g., Triglycerides or Annual Eye Exam" class="rounded-DEFAULT border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-sm px-3 py-2 focus:border-light-primary focus:ring-light-primary">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Result / Doctor &amp; Date</span>
+          <input type="text" name="details" required placeholder="e.g., 110 mg/dL (Ref: &lt;150) · Dec 15" class="rounded-DEFAULT border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-sm px-3 py-2 focus:border-light-primary focus:ring-light-primary">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Status</span>
+          <select name="status" class="rounded-DEFAULT border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-sm px-3 py-2 focus:border-light-primary focus:ring-light-primary">
+            <option value="Normal">Normal</option>
+            <option value="Borderline">Borderline</option>
+            <option value="Verified">Verified</option>
+          </select>
+        </label>
+        <footer class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" data-close-modal class="px-4 py-2 rounded-full border border-light-outline-variant text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-low transition-colors duration-state-change">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container transition-colors duration-state-change">Save Record</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const quickToggle = document.getElementById('toggle-quick-input');
+      const quickPanel = document.getElementById('quick-input-panel');
+      const quickClose = document.getElementById('close-quick-input');
+      const quickForm = document.getElementById('quick-vitals-form');
+
+      if (quickToggle && quickPanel) {
+        const setQuickOpen = (open) => {
+          quickPanel.hidden = !open;
+          quickToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        };
+        quickToggle.addEventListener('click', () => setQuickOpen(quickPanel.hidden));
+        if (quickClose) quickClose.addEventListener('click', () => setQuickOpen(false));
+      }
+
+      if (quickForm) {
+        quickForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const data = new FormData(quickForm);
+          const vitalValues = document.querySelectorAll('#clinical-vitals-card p.font-headline');
+          const keys = ['bp', 'hr', 'spo2', 'bmi'];
+          keys.forEach((k, idx) => {
+            const val = String(data.get(k) || '').trim();
+            if (val && vitalValues[idx]) vitalValues[idx].textContent = val;
+          });
+
+          const metabolicList = document.querySelectorAll('#metabolic-summary-card ul li span.font-mono');
+          const mKeys = ['glucose', 'hba1c', 'chol'];
+          mKeys.forEach((k, idx) => {
+            const val = String(data.get(k) || '').trim();
+            if (val && metabolicList[idx]) metabolicList[idx].textContent = val;
+          });
+
+          if (quickPanel) {
+            quickPanel.hidden = true;
+            if (quickToggle) quickToggle.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      const openBtn = document.querySelector('[data-component-id="button-with-icon"]');
+      const modal = document.getElementById('health-modal');
+      const form = document.getElementById('health-form');
+      if (!openBtn || !modal || !form) return;
+
+      openBtn.addEventListener('click', () => { modal.hidden = false; });
+      modal.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => { modal.hidden = true; });
+      });
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.hidden = true; });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = new FormData(form);
+        const category = String(data.get('category') || 'biomarker');
+        const title = String(data.get('title') || '').trim();
+        const details = String(data.get('details') || '').trim();
+        const status = String(data.get('status') || 'Normal');
+        if (!title || !details) return;
+
+        const targetList = document.getElementById(category === 'biomarker' ? 'biomarkers-list' : 'history-list');
+        const badgeClass = status === 'Borderline'
+          ? 'bg-warning-container text-on-warning-container'
+          : 'bg-success-container text-on-success-container';
+
+        if (targetList) {
+          const li = document.createElement('li');
+          li.className = 'flex items-start justify-between gap-2 p-3 rounded-DEFAULT bg-light-surface-container-low';
+          li.innerHTML = `
+            <div>
+              <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md"></p>
+              <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm"></p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full ${badgeClass} font-label text-label-sm shrink-0" data-design-text-token="label-sm"></span>`;
+          li.querySelector('p.font-title').textContent = title;
+          li.querySelector('p.font-body').textContent = details;
+          li.querySelector('span.px-2\\.5').textContent = status;
+          targetList.prepend(li);
+        }
+
+        form.reset();
+        modal.hidden = true;
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,458 @@
+{
+  "entities": {
+    "HubState": {
+      "title": "HubState",
+      "description": "Core personal wellness, diet, medical vitals, mood, and career summary state for a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner user UID"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "roleTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "cvVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "cvReadiness": {
+          "type": "number"
+        },
+        "experienceYears": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "caseStudiesLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "calories": {
+          "type": "number"
+        },
+        "calorieTarget": {
+          "type": "number"
+        },
+        "protein": {
+          "type": "number"
+        },
+        "carbs": {
+          "type": "number"
+        },
+        "fats": {
+          "type": "number"
+        },
+        "proteinTarget": {
+          "type": "number"
+        },
+        "carbsTarget": {
+          "type": "number"
+        },
+        "fatsTarget": {
+          "type": "number"
+        },
+        "dietPlanLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "waterLiters": {
+          "type": "number"
+        },
+        "bp": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "hr": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "spo2": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "bmi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "glucose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "hba1c": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "chol": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "activeMood": {
+          "type": "string",
+          "enum": ["Excellent", "Good", "Neutral", "Sad", "Anxious", "Angry", "Excited", "Tired", "Stressed"]
+        },
+        "energyLevel": {
+          "type": "number"
+        },
+        "activeBurnBase": {
+          "type": "number"
+        },
+        "activeMinutesBase": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "roleTitle",
+        "cvVersion",
+        "cvReadiness",
+        "experienceYears",
+        "caseStudiesLabel",
+        "calories",
+        "calorieTarget",
+        "protein",
+        "carbs",
+        "fats",
+        "waterLiters",
+        "bp",
+        "hr",
+        "spo2",
+        "bmi",
+        "glucose",
+        "hba1c",
+        "chol",
+        "activeMood",
+        "energyLevel",
+        "activeBurnBase",
+        "activeMinutesBase",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkoutEntry": {
+      "title": "WorkoutEntry",
+      "description": "A logged or planned exercise item in LAZUFit.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "details": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "calories": {
+          "type": "number"
+        },
+        "minutes": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Completed", "Up Next", "Pending"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "name", "details", "calories", "minutes", "status", "createdAt", "updatedAt"]
+    },
+    "GymPlan": {
+      "title": "GymPlan",
+      "description": "A weekly gym schedule item and reminder toggle synced between LAZUFit and Overview.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "day": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "focus": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "time": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "duration": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "remind": {
+          "type": "boolean"
+        },
+        "isToday": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "day", "focus", "time", "duration", "remind", "isToday", "createdAt", "updatedAt"]
+    },
+    "MedicalRecord": {
+      "title": "MedicalRecord",
+      "description": "An MCU lab biomarker or consultation/vaccine history entry in LAZUMed.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["biomarker", "history"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "details": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Normal", "Borderline", "Verified", "Done", "Active"]
+        },
+        "icon": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "badgeLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "category", "title", "details", "status", "icon", "badgeLabel", "createdAt", "updatedAt"]
+    },
+    "ReflectionEntry": {
+      "title": "ReflectionEntry",
+      "description": "A mood check-in and gratitude reflection note in LAZUMind.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "createdAtMs": {
+          "type": "number"
+        },
+        "mood": {
+          "type": "string",
+          "enum": ["Excellent", "Good", "Neutral", "Sad", "Anxious", "Angry", "Excited", "Tired", "Stressed"]
+        },
+        "energy": {
+          "type": "number"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "dateLabel", "mood", "energy", "note", "createdAt", "updatedAt"]
+    },
+    "CvItem": {
+      "title": "CvItem",
+      "description": "A work experience role, skill tag, or career pipeline application in LAZUWork.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "itemType": {
+          "type": "string",
+          "enum": ["experience", "skill", "pipeline"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "details": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "itemType", "title", "details", "status", "createdAt", "updatedAt"]
+    },
+    "TargetGoal": {
+      "title": "TargetGoal",
+      "description": "A monthly or quarterly personal target across LAZUverse modules.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "module": {
+          "type": "string",
+          "enum": ["LAZUFit", "LAZUEat", "LAZUMed", "LAZUMind", "LAZUWork"]
+        },
+        "progress": {
+          "type": "number"
+        },
+        "targetLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "status": {
+          "type": "string",
+          "enum": ["On Track", "Needs Focus", "Achieved"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "module", "progress", "targetLabel", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/hub/{hubId}": {
+      "schema": { "$ref": "#/entities/HubState" },
+      "description": "Per-user LAZUverse hub summary state (diet, vitals, active mood, CV snapshot)."
+    },
+    "/users/{userId}/workouts/{workoutId}": {
+      "schema": { "$ref": "#/entities/WorkoutEntry" },
+      "description": "Per-user logged and planned workout split items."
+    },
+    "/users/{userId}/gymPlans/{planId}": {
+      "schema": { "$ref": "#/entities/GymPlan" },
+      "description": "Per-user weekly gym plans and active reminder states."
+    },
+    "/users/{userId}/medicalRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/MedicalRecord" },
+      "description": "Per-user MCU lab biomarkers and consultation/vaccine history."
+    },
+    "/users/{userId}/reflections/{reflectionId}": {
+      "schema": { "$ref": "#/entities/ReflectionEntry" },
+      "description": "Per-user daily mood reflections and gratitude notes."
+    },
+    "/users/{userId}/cvItems/{itemId}": {
+      "schema": { "$ref": "#/entities/CvItem" },
+      "description": "Per-user resume experience sections, core skill tags, and career pipeline entries."
+    },
+    "/users/{userId}/targets/{targetId}": {
+      "schema": { "$ref": "#/entities/TargetGoal" },
+      "description": "Per-user monthly and quarterly personal targets."
+    }
+  }
+}

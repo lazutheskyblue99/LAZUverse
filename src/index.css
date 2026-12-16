@@ -1,0 +1,200 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-success: #0F7657;
+  --color-on-success: #FFFFFF;
+  --color-success-container: #E3F6EE;
+  --color-on-success-container: #0B5B43;
+
+  --color-warning: #925400;
+  --color-on-warning: #FFFFFF;
+  --color-warning-container: #FFF0D6;
+  --color-on-warning-container: #6B3D00;
+
+  --color-light-primary: #434A77;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #5B6291;
+  --color-light-on-primary-container: #DFE1FF;
+  --color-light-secondary: #5D5B7D;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #DAD6FE;
+  --color-light-on-secondary-container: #5E5B7E;
+  --color-light-tertiary: #705C1D;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #C2A962;
+  --color-light-on-tertiary-container: #4F3D00;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FFDAD6;
+  --color-light-on-error-container: #93000A;
+  --color-light-background: #FAF8FF;
+  --color-light-on-background: #191B23;
+  --color-light-surface: #FAF8FF;
+  --color-light-surface-dim: #D8D9E5;
+  --color-light-surface-bright: #FAF8FF;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F2F3FE;
+  --color-light-surface-container: #ECEDF9;
+  --color-light-surface-container-high: #E7E7F3;
+  --color-light-surface-container-highest: #E1E2ED;
+  --color-light-on-surface: #191B23;
+  --color-light-surface-variant: #E3E1EC;
+  --color-light-on-surface-variant: #46464F;
+  --color-light-outline: #767680;
+  --color-light-outline-variant: #C7C5D0;
+  --color-light-inverse-surface: #2E3039;
+  --color-light-inverse-on-surface: #EFF0FC;
+  --color-light-inverse-primary: #BDC3F8;
+  --color-light-shadow: #000000;
+  --color-light-scrim: #000000;
+
+  --color-dark-primary: #BDC3F8;
+  --color-dark-on-primary: #262D58;
+  --color-dark-primary-container: #5B6291;
+  --color-dark-on-primary-container: #DFE1FF;
+  --color-dark-secondary: #C6C2EA;
+  --color-dark-on-secondary: #2F2D4C;
+  --color-dark-secondary-container: #4A4869;
+  --color-dark-on-secondary-container: #BCB8DF;
+  --color-dark-tertiary: #DFC47A;
+  --color-dark-on-tertiary: #3D2F00;
+  --color-dark-tertiary-container: #C2A962;
+  --color-dark-on-tertiary-container: #4F3D00;
+  --color-dark-error: #FFB4AB;
+  --color-dark-on-error: #690005;
+  --color-dark-error-container: #93000A;
+  --color-dark-on-error-container: #FFDAD6;
+  --color-dark-background: #11131B;
+  --color-dark-on-background: #E1E2ED;
+  --color-dark-surface: #11131B;
+  --color-dark-surface-dim: #11131B;
+  --color-dark-surface-bright: #363942;
+  --color-dark-surface-container-lowest: #0B0E16;
+  --color-dark-surface-container-low: #191B23;
+  --color-dark-surface-container: #1D1F28;
+  --color-dark-surface-container-high: #272A32;
+  --color-dark-surface-container-highest: #32343D;
+  --color-dark-on-surface: #E1E2ED;
+  --color-dark-surface-variant: #46464F;
+  --color-dark-on-surface-variant: #C7C5D0;
+  --color-dark-outline: #909099;
+  --color-dark-outline-variant: #46464F;
+  --color-dark-inverse-surface: #E1E2ED;
+  --color-dark-inverse-on-surface: #2E3039;
+  --color-dark-inverse-primary: #545B8A;
+  --color-dark-shadow: #000000;
+  --color-dark-scrim: #000000;
+
+  --radius-sm: 8px;
+  --radius-DEFAULT: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  --font-display: "Mulish", sans-serif;
+  --font-headline: "Mulish", sans-serif;
+  --font-title: "Mulish", sans-serif;
+  --font-body: "Encode Sans", sans-serif;
+  --font-label: "Encode Sans", sans-serif;
+  --font-mono: "Source Code Pro", monospace;
+
+  --text-display-lg: 40px;
+  --text-display-lg--line-height: 48px;
+  --text-display-lg--letter-spacing: -0.5px;
+  --text-display-lg--font-weight: 600;
+
+  --text-display-lg-mobile: 28px;
+  --text-display-lg-mobile--line-height: 36px;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-display-lg-mobile--font-weight: 600;
+
+  --text-headline-lg: 34px;
+  --text-headline-lg--line-height: 40px;
+  --text-headline-lg--letter-spacing: -0.5px;
+  --text-headline-lg--font-weight: 700;
+
+  --text-headline-lg-mobile: 26px;
+  --text-headline-lg-mobile--line-height: 32px;
+  --text-headline-lg-mobile--letter-spacing: -0.25px;
+  --text-headline-lg-mobile--font-weight: 700;
+
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 32px;
+  --text-headline-md--letter-spacing: -0.25px;
+  --text-headline-md--font-weight: 600;
+
+  --text-title-lg: 18px;
+  --text-title-lg--line-height: 26px;
+  --text-title-lg--letter-spacing: -0.1px;
+  --text-title-lg--font-weight: 600;
+
+  --text-title-md: 15px;
+  --text-title-md--line-height: 22px;
+  --text-title-md--letter-spacing: 0px;
+  --text-title-md--font-weight: 600;
+
+  --text-body-lg: 15px;
+  --text-body-lg--line-height: 22px;
+  --text-body-lg--letter-spacing: 0px;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--letter-spacing: 0px;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 18px;
+  --text-body-sm--letter-spacing: 0.1px;
+  --text-body-sm--font-weight: 400;
+
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0px;
+  --text-label-lg--font-weight: 600;
+
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.2px;
+  --text-label-md--font-weight: 600;
+
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 14px;
+  --text-label-sm--letter-spacing: 0.3px;
+  --text-label-sm--font-weight: 600;
+
+  --text-mono-md: 12px;
+  --text-mono-md--line-height: 18px;
+  --text-mono-md--letter-spacing: 0px;
+  --text-mono-md--font-weight: 500;
+
+  --transition-duration-state-change: 120ms;
+  --transition-duration-surface-enter: 220ms;
+  --transition-duration-surface-exit: 150ms;
+}
+
+.material-symbols-outlined,
+.material-symbols-rounded,
+.material-symbols-sharp,
+.material-icons {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

@@ -1,0 +1,6 @@
+{
+  "name": "LAZUverse Personal Hub",
+  "description": "Personal wellness, fitness, nutrition, medical MCU, mood, career CV, and monthly targets hub.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
