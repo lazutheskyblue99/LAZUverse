@@ -55,7 +55,8 @@ async function startServer() {
         !Array.isArray(payload.medicalRecords) ||
         !Array.isArray(payload.reflections) ||
         !Array.isArray(payload.cvItems) ||
-        !Array.isArray(payload.targets)
+        !Array.isArray(payload.targets) ||
+        (payload.activityHistory !== undefined && !Array.isArray(payload.activityHistory))
       ) {
         res.status(400).json({ error: 'Invalid workspace payload' });
         return;

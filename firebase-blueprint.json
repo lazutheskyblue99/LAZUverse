@@ -72,6 +72,12 @@
         "waterLiters": {
           "type": "number"
         },
+        "hydrationDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
         "bp": {
           "type": "string",
           "minLength": 1,
@@ -342,7 +348,7 @@
     },
     "CvItem": {
       "title": "CvItem",
-      "description": "A work experience role, skill tag, or career pipeline application in LAZUWork.",
+      "description": "Legacy resume/CV items.",
       "type": "object",
       "properties": {
         "ownerId": {
@@ -423,12 +429,67 @@
         }
       },
       "required": ["ownerId", "title", "module", "progress", "targetLabel", "status", "createdAt", "updatedAt"]
+    },
+    "ActivityHistoryEntry": {
+      "title": "ActivityHistoryEntry",
+      "description": "Immutable real-time activity log entry recording inputs across LAZUFit, LAZUEat, LAZUMed, and LAZUMind.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "module": {
+          "type": "string",
+          "enum": ["LAZUFit", "LAZUEat", "LAZUMed", "LAZUMind"]
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "details": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 320
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "timeLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "timestampMs": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "module", "action", "title", "details", "dateKey", "timeLabel", "timestampMs", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
     "/users/{userId}/hub/{hubId}": {
       "schema": { "$ref": "#/entities/HubState" },
-      "description": "Per-user LAZUverse hub summary state (diet, vitals, active mood, CV snapshot)."
+      "description": "Per-user LAZUverse hub summary state (diet, hydrationDate, vitals, active mood)."
     },
     "/users/{userId}/workouts/{workoutId}": {
       "schema": { "$ref": "#/entities/WorkoutEntry" },
@@ -448,11 +509,15 @@
     },
     "/users/{userId}/cvItems/{itemId}": {
       "schema": { "$ref": "#/entities/CvItem" },
-      "description": "Per-user resume experience sections, core skill tags, and career pipeline entries."
+      "description": "Per-user legacy CV items."
     },
     "/users/{userId}/targets/{targetId}": {
       "schema": { "$ref": "#/entities/TargetGoal" },
-      "description": "Per-user monthly and quarterly personal targets."
+      "description": "Per-user monthly and quarterly personal targets and custom sport configs."
+    },
+    "/users/{userId}/activityHistory/{activityId}": {
+      "schema": { "$ref": "#/entities/ActivityHistoryEntry" },
+      "description": "Per-user real-time activity history across LAZUFit, LAZUEat, LAZUMed, and LAZUMind."
     }
   }
 }

@@ -1,4 +1,5 @@
 import type {
+  ActivityHistoryEntry,
   CvItem,
   GymPlan,
   HubState,
@@ -58,6 +59,13 @@ export function formatIdr(amount: number): string {
   return `Rp ${Math.round(amount).toLocaleString('id-ID')}`;
 }
 
+export function getLocalDateKey(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export const DEFAULT_HUB_STATE: HubState = {
   ownerId: 'local-user',
   displayName: '-',
@@ -76,6 +84,7 @@ export const DEFAULT_HUB_STATE: HubState = {
   fatsTarget: 65,
   dietPlanLabel: 'Standard Plan',
   waterLiters: 0,
+  hydrationDate: getLocalDateKey(),
   bp: '-',
   hr: '-',
   spo2: '-',
@@ -242,6 +251,8 @@ export const DEFAULT_REFLECTIONS: ReflectionEntry[] = [];
 export const DEFAULT_CV_ITEMS: CvItem[] = [];
 
 export const DEFAULT_TARGETS: TargetGoal[] = [];
+
+export const DEFAULT_ACTIVITY_HISTORY: ActivityHistoryEntry[] = [];
 
 export const LEGACY_DUMMY_IDS = {
   workouts: ['w-incline-press', 'w-weighted-pullups', 'w-lateral-raises', 'w-zone2-walk'],

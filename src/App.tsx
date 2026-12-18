@@ -7,8 +7,8 @@ import { DietHero, DietView } from './views/DietView';
 import { FeelingHero, FeelingView } from './views/FeelingView';
 import { FitnessHero, FitnessView } from './views/FitnessView';
 import { HealthHero, HealthView } from './views/HealthView';
+import { HistoryHero, HistoryView } from './views/HistoryView';
 import { OverviewHero, OverviewView } from './views/OverviewView';
-import { ProfessionalHero, ProfessionalView } from './views/ProfessionalView';
 import { SettingsHero, SettingsView } from './views/SettingsView';
 
 function HubContent() {
@@ -21,7 +21,6 @@ function HubContent() {
   const [healthModalOpen, setHealthModalOpen] = useState(false);
   const [feelingQuickOpen, setFeelingQuickOpen] = useState(false);
   const [feelingModalOpen, setFeelingModalOpen] = useState(false);
-  const [workModalOpen, setWorkModalOpen] = useState(false);
   const pendingMedQuickRef = useRef(false);
 
   useEffect(() => {
@@ -36,7 +35,6 @@ function HubContent() {
     setHealthModalOpen(false);
     setFeelingQuickOpen(false);
     setFeelingModalOpen(false);
-    setWorkModalOpen(false);
   }, [activeModule]);
 
   const renderHero = () => {
@@ -68,8 +66,8 @@ function HubContent() {
             onOpenModal={() => setFeelingModalOpen(true)}
           />
         );
-      case 'work':
-        return <ProfessionalHero onOpenUpdateModal={() => setWorkModalOpen(true)} />;
+      case 'history':
+        return <HistoryHero />;
       case 'settings':
         return <SettingsHero />;
     }
@@ -111,13 +109,8 @@ function HubContent() {
             onCloseModal={() => setFeelingModalOpen(false)}
           />
         );
-      case 'work':
-        return (
-          <ProfessionalView
-            modalOpen={workModalOpen}
-            onCloseModal={() => setWorkModalOpen(false)}
-          />
-        );
+      case 'history':
+        return <HistoryView />;
       case 'settings':
         return (
           <SettingsView

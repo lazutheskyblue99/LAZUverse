@@ -42,6 +42,7 @@ export const hubProfiles = pgTable('hub_profiles', {
   fatsTarget: integer('fats_target').notNull().default(65),
   dietPlanLabel: text('diet_plan_label').notNull().default('Daily Target'),
   waterLiters: doublePrecision('water_liters').notNull().default(0),
+  hydrationDate: text('hydration_date'),
   bp: text('bp').notNull().default('-'),
   hr: text('hr').notNull().default('-'),
   spo2: text('spo2').notNull().default('-'),
@@ -171,6 +172,26 @@ export const targets = pgTable(
   (table) => [uniqueIndex('targets_user_ext_idx').on(table.userId, table.externalId)]
 );
 
+export const activityHistory = pgTable(
+  'activity_history',
+  {
+    id: serial('id').primaryKey(),
+    userId: integer('user_id')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    externalId: text('external_id').notNull(),
+    module: text('module').notNull(),
+    action: text('action').notNull(),
+    title: text('title').notNull(),
+    details: text('details').notNull(),
+    dateKey: text('date_key').notNull(),
+    timeLabel: text('time_label').notNull(),
+    timestampMs: bigint('timestamp_ms', { mode: 'number' }).notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [uniqueIndex('activity_history_user_ext_idx').on(table.userId, table.externalId)]
+);
+
 export const usersRelations = relations(users, ({ one, many }) => ({
   hubProfile: one(hubProfiles, {
     fields: [users.id],
@@ -182,6 +203,7 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   reflections: many(reflections),
   cvItems: many(cvItems),
   targets: many(targets),
+  activityHistory: many(activityHistory),
 }));
 
 export const hubProfilesRelations = relations(hubProfiles, ({ one }) => ({
@@ -210,4 +232,8 @@ export const cvItemsRelations = relations(cvItems, ({ one }) => ({
 
 export const targetsRelations = relations(targets, ({ one }) => ({
   user: one(users, { fields: [targets.userId], references: [users.id] }),
+}));
+
+export const activityHistoryRelations = relations(activityHistory, ({ one }) => ({
+  user: one(users, { fields: [activityHistory.userId], references: [users.id] }),
 }));

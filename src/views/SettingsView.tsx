@@ -11,7 +11,6 @@ import {
   type WorkoutTypeConfig,
 } from '../data/workoutTypes';
 import type {
-  CvItem,
   GymPlan,
   MedicalRecord,
   MedicalStatus,
@@ -22,7 +21,7 @@ import type {
   WorkoutStatus,
 } from '../types/lazuverse';
 
-type SettingsSectionId = 'overview' | 'fit' | 'eat' | 'med' | 'mind' | 'work';
+type SettingsSectionId = 'overview' | 'fit' | 'eat' | 'med' | 'mind';
 
 const SETTINGS_TABS: {
   id: SettingsSectionId;
@@ -59,12 +58,6 @@ const SETTINGS_TABS: {
     label: 'LAZUMind',
     icon: 'mood',
     subtitle: 'Active mood, energy score & reflection entries',
-  },
-  {
-    id: 'work',
-    label: 'LAZUWork',
-    icon: 'work',
-    subtitle: 'CV version, readiness, experience, skills & pipeline',
   },
 ];
 
@@ -941,104 +934,6 @@ function EditableReflectionRow({
   );
 }
 
-function EditableCvRow({
-  item,
-  isMobilePreview,
-  onSave,
-  onDelete,
-}: {
-  item: CvItem;
-  isMobilePreview: boolean;
-  onSave: (
-    id: string,
-    input: { title: string; details: string; status: string }
-  ) => Promise<void>;
-  onDelete: (id: string) => Promise<void>;
-}) {
-  const [title, setTitle] = useState(item.title);
-  const [details, setDetails] = useState(item.details);
-  const [status, setStatus] = useState(item.status);
-
-  useEffect(() => {
-    setTitle(item.title);
-    setDetails(item.details);
-    setStatus(item.status);
-  }, [item]);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await onSave(item.id, { title, details, status });
-  };
-
-  return (
-    <form
-      onSubmit={handleSubmit}
-      className={`grid ${
-        isMobilePreview ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-12'
-      } gap-2.5 items-end p-3.5 rounded-[12px] bg-light-surface-container-low/70 dark:bg-dark-surface-container/60 border border-light-outline-variant/50 dark:border-dark-outline-variant/50`}
-    >
-      <label className={`${isMobilePreview ? '' : 'md:col-span-4'} flex flex-col gap-1`}>
-        <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-          {item.itemType === 'experience'
-            ? 'Experience Role'
-            : item.itemType === 'skill'
-              ? 'Core Skill'
-              : 'Pipeline Role'}
-        </span>
-        <input
-          type="text"
-          required
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          className={inputCls}
-        />
-      </label>
-      <label className={`${isMobilePreview ? '' : 'md:col-span-4'} flex flex-col gap-1`}>
-        <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-          Details
-        </span>
-        <input
-          type="text"
-          value={details}
-          onChange={(e) => setDetails(e.target.value)}
-          placeholder="Optional details..."
-          className={inputCls}
-        />
-      </label>
-      <label className={`${isMobilePreview ? '' : 'md:col-span-2'} flex flex-col gap-1`}>
-        <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-          Status
-        </span>
-        <input
-          type="text"
-          required
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-          className={inputCls}
-        />
-      </label>
-      <div className={`${isMobilePreview ? '' : 'md:col-span-2'} flex items-center gap-2`}>
-        <button
-          type="submit"
-          className="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container transition-colors"
-        >
-          Save
-        </button>
-        <button
-          type="button"
-          onClick={() => void onDelete(item.id)}
-          aria-label={`Delete ${item.title}`}
-          className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-error dark:text-dark-error hover:bg-light-error-container/40 transition-colors shrink-0"
-        >
-          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-            delete
-          </span>
-        </button>
-      </div>
-    </form>
-  );
-}
-
 export function SettingsView({
   onOpenMedQuickInput,
 }: {
@@ -1050,7 +945,6 @@ export function SettingsView({
     gymPlans,
     medicalRecords,
     reflections,
-    cvItems,
     setActiveModule,
     isMobilePreview,
     user,
@@ -1075,10 +969,6 @@ export function SettingsView({
     addReflection,
     updateReflection,
     deleteReflection,
-    updateCareerProfile,
-    addCvItem,
-    updateCvItem,
-    deleteCvItem,
     targets,
     addTargetGoal,
     updateTargetGoal,
@@ -1096,8 +986,7 @@ export function SettingsView({
           hint === 'fit' ||
           hint === 'eat' ||
           hint === 'med' ||
-          hint === 'mind' ||
-          hint === 'work'
+          hint === 'mind'
         ) {
           return hint;
         }
@@ -1162,15 +1051,6 @@ export function SettingsView({
   const [newRefEnergy, setNewRefEnergy] = useState('8');
   const [newRefNote, setNewRefNote] = useState('');
 
-  // LAZUWork
-  const [cvVersion, setCvVersion] = useState(hub.cvVersion);
-  const [cvReadiness, setCvReadiness] = useState(String(hub.cvReadiness));
-  const [experienceYears, setExperienceYears] = useState(toInputText(hub.experienceYears));
-  const [caseStudiesLabel, setCaseStudiesLabel] = useState(toInputText(hub.caseStudiesLabel));
-  const [newCvType, setNewCvType] = useState<'experience' | 'skill' | 'pipeline'>('experience');
-  const [newCvTitle, setNewCvTitle] = useState('');
-  const [newCvDetails, setNewCvDetails] = useState('');
-
   useEffect(() => {
     setDisplayName(toInputText(hub.displayName));
     setRoleTitle(toInputText(hub.roleTitle));
@@ -1184,10 +1064,6 @@ export function SettingsView({
     setWaterLiters(String(hub.waterLiters));
     setActiveMood(hub.activeMood);
     setEnergyLevel(String(hub.energyLevel));
-    setCvVersion(hub.cvVersion);
-    setCvReadiness(String(hub.cvReadiness));
-    setExperienceYears(toInputText(hub.experienceYears));
-    setCaseStudiesLabel(toInputText(hub.caseStudiesLabel));
   }, [hub]);
 
   useEffect(() => {
@@ -2906,228 +2782,6 @@ export function SettingsView({
                     isMobilePreview={isMobilePreview}
                     onSave={updateReflection}
                     onDelete={deleteReflection}
-                  />
-                ))
-              )}
-            </div>
-          </section>
-        </div>
-      )}
-
-      {/* TAB: LAZUWORK */}
-      {activeTab === 'work' && (
-        <div className="flex flex-col gap-5">
-          <section className="rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-5 md:p-6 shadow-sm flex flex-col gap-4">
-            <header>
-              <h3 className="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">
-                LAZUWork Profile &amp; CV Readiness Values
-              </h3>
-              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Set CV version, readiness percentage, experience duration, and case study metrics.
-              </p>
-            </header>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void updateCareerProfile({
-                  displayName: displayName.trim() || hub.displayName || '-',
-                  roleTitle: roleTitle.trim() || hub.roleTitle || '-',
-                  cvVersion: cvVersion.trim() || 'v1.0',
-                  cvReadiness: Number(cvReadiness) || 0,
-                  experienceYears: experienceYears.trim() || '-',
-                  caseStudiesLabel: caseStudiesLabel.trim() || '-',
-                });
-              }}
-              className={`grid ${
-                isMobilePreview ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-12'
-              } gap-3 items-end`}
-            >
-              <label className={`${isMobilePreview ? '' : 'lg:col-span-4'} flex flex-col gap-1`}>
-                <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  Display Name
-                </span>
-                <input
-                  type="text"
-                  required
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="Masukkan nama Anda"
-                  className={inputCls}
-                />
-              </label>
-              <label className={`${isMobilePreview ? '' : 'lg:col-span-4'} flex flex-col gap-1`}>
-                <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  Role Title
-                </span>
-                <input
-                  type="text"
-                  required
-                  value={roleTitle}
-                  onChange={(e) => setRoleTitle(e.target.value)}
-                  placeholder="e.g., Product Designer"
-                  className={inputCls}
-                />
-              </label>
-              <label className={`${isMobilePreview ? '' : 'lg:col-span-4'} flex flex-col gap-1`}>
-                <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  CV Version
-                </span>
-                <input
-                  type="text"
-                  required
-                  value={cvVersion}
-                  onChange={(e) => setCvVersion(e.target.value)}
-                  placeholder="e.g., v1.0"
-                  className={inputCls}
-                />
-              </label>
-              <label className={`${isMobilePreview ? '' : 'lg:col-span-3'} flex flex-col gap-1`}>
-                <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  CV Readiness (%)
-                </span>
-                <input
-                  type="number"
-                  min={0}
-                  max={100}
-                  required
-                  value={cvReadiness}
-                  onChange={(e) => setCvReadiness(e.target.value)}
-                  className={`${inputCls} tabular-nums`}
-                />
-              </label>
-              <label className={`${isMobilePreview ? '' : 'lg:col-span-3'} flex flex-col gap-1`}>
-                <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  Experience
-                </span>
-                <input
-                  type="text"
-                  required
-                  value={experienceYears}
-                  onChange={(e) => setExperienceYears(e.target.value)}
-                  placeholder="e.g., 5 yrs"
-                  className={inputCls}
-                />
-              </label>
-              <label className={`${isMobilePreview ? '' : 'lg:col-span-4'} flex flex-col gap-1`}>
-                <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  Case Studies
-                </span>
-                <input
-                  type="text"
-                  required
-                  value={caseStudiesLabel}
-                  onChange={(e) => setCaseStudiesLabel(e.target.value)}
-                  placeholder="e.g., 6"
-                  className={inputCls}
-                />
-              </label>
-              <div className={`${isMobilePreview ? '' : 'lg:col-span-2'}`}>
-                <button
-                  type="submit"
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-colors"
-                >
-                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                    check
-                  </span>
-                  <span>Save</span>
-                </button>
-              </div>
-            </form>
-          </section>
-
-          <section className="rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-5 md:p-6 shadow-sm flex flex-col gap-4">
-            <header>
-              <h3 className="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">
-                Experience, Skills &amp; Career Pipeline ({cvItems.length})
-              </h3>
-              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Add new CV items or edit/remove existing experience, skills, and pipeline applications.
-              </p>
-            </header>
-
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                if (!newCvTitle.trim()) return;
-                await addCvItem({
-                  itemType: newCvType,
-                  title: newCvTitle,
-                  details: newCvDetails,
-                });
-                setNewCvTitle('');
-                setNewCvDetails('');
-              }}
-              className={`grid ${
-                isMobilePreview ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-12'
-              } gap-2.5 items-end p-3.5 rounded-[12px] border border-dashed border-light-outline-variant dark:border-dark-outline-variant`}
-            >
-              <label className={`${isMobilePreview ? '' : 'md:col-span-2'} flex flex-col gap-1`}>
-                <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  Section
-                </span>
-                <select
-                  value={newCvType}
-                  onChange={(e) =>
-                    setNewCvType(e.target.value as 'experience' | 'skill' | 'pipeline')
-                  }
-                  className={inputCls}
-                >
-                  <option value="experience">Experience</option>
-                  <option value="skill">Core Skill</option>
-                  <option value="pipeline">Pipeline</option>
-                </select>
-              </label>
-              <label className={`${isMobilePreview ? '' : 'md:col-span-4'} flex flex-col gap-1`}>
-                <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  Role / Skill Title
-                </span>
-                <input
-                  type="text"
-                  required
-                  value={newCvTitle}
-                  onChange={(e) => setNewCvTitle(e.target.value)}
-                  placeholder="e.g., Lead Designer · Studio X"
-                  className={inputCls}
-                />
-              </label>
-              <label className={`${isMobilePreview ? '' : 'md:col-span-4'} flex flex-col gap-1`}>
-                <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  Details
-                </span>
-                <input
-                  type="text"
-                  value={newCvDetails}
-                  onChange={(e) => setNewCvDetails(e.target.value)}
-                  placeholder="Optional period & impact"
-                  className={inputCls}
-                />
-              </label>
-              <div className={`${isMobilePreview ? '' : 'md:col-span-2'}`}>
-                <button
-                  type="submit"
-                  className="w-full inline-flex items-center justify-center gap-1 px-3 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container transition-colors"
-                >
-                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                    add
-                  </span>
-                  <span>Add CV Item</span>
-                </button>
-              </div>
-            </form>
-
-            <div className="flex flex-col gap-2.5">
-              {cvItems.length === 0 ? (
-                <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant p-3 rounded-[12px] bg-light-surface-container-low/60 dark:bg-dark-surface-container/50 text-center">
-                  Belum ada item pengalaman, skill, atau pipeline karier yang tersimpan.
-                </p>
-              ) : (
-                cvItems.map((item) => (
-                  <EditableCvRow
-                    key={item.id}
-                    item={item}
-                    isMobilePreview={isMobilePreview}
-                    onSave={updateCvItem}
-                    onDelete={deleteCvItem}
                   />
                 ))
               )}

@@ -4,8 +4,10 @@ export type ModuleId =
   | 'eat'
   | 'med'
   | 'mind'
-  | 'work'
+  | 'history'
   | 'settings';
+
+export type ActivityModule = 'LAZUFit' | 'LAZUEat' | 'LAZUMed' | 'LAZUMind';
 
 export type MoodType =
   | 'Excellent'
@@ -44,6 +46,7 @@ export interface HubState {
   fatsTarget: number;
   dietPlanLabel: string;
   waterLiters: number;
+  hydrationDate?: string;
   bp: string;
   hr: string;
   spo2: string;
@@ -116,4 +119,16 @@ export interface TargetGoal {
   progress: number;
   targetLabel: string;
   status: TargetStatus;
+}
+
+export interface ActivityHistoryEntry {
+  id: string;
+  ownerId: string;
+  module: ActivityModule;
+  action: string;
+  title: string;
+  details: string;
+  dateKey: string;
+  timeLabel: string;
+  timestampMs: number;
 }

@@ -319,12 +319,19 @@ export function DietView({
           } rounded-xl bg-gradient-to-br from-light-primary-container to-light-primary text-light-on-primary shadow-md flex flex-col justify-between gap-4`}
         >
           <header className="flex flex-col gap-1">
-            <h2 className="font-title text-title-lg text-light-on-primary">
-              Hydration: {hub.waterLiters}L
-            </h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-title text-title-lg text-light-on-primary">
+                Hydration: {hub.waterLiters}L
+              </h2>
+              <span className="px-2 py-0.5 rounded-full bg-light-surface-container-lowest/20 font-label text-label-sm text-light-on-primary">
+                {todayShortLabel}
+              </span>
+            </div>
             <p className="font-body text-body-sm text-light-on-primary-container">
               {glassesCount} of 10 glasses completed.{' '}
-              {hub.waterLiters === 0 ? 'Tap below to start logging water intake.' : 'Target 2.5L daily.'}
+              {hub.waterLiters === 0
+                ? 'Tap below to start logging water intake.'
+                : 'Target 2.5L daily · Reset otomatis ke 0L saat ganti hari.'}
             </p>
           </header>
           <footer className="flex items-center">

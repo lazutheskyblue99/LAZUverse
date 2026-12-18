@@ -50,7 +50,7 @@ service cloud.firestore {
         'ownerId', 'displayName', 'roleTitle', 'cvVersion', 'cvReadiness',
         'experienceYears', 'caseStudiesLabel', 'calories', 'calorieTarget',
         'protein', 'carbs', 'fats', 'proteinTarget', 'carbsTarget', 'fatsTarget',
-        'dietPlanLabel', 'waterLiters', 'bp', 'hr', 'spo2', 'bmi',
+        'dietPlanLabel', 'waterLiters', 'hydrationDate', 'bp', 'hr', 'spo2', 'bmi',
         'glucose', 'hba1c', 'chol', 'activeMood', 'energyLevel',
         'activeBurnBase', 'activeMinutesBase', 'createdAt', 'updatedAt'
       ]) &&
@@ -73,6 +73,7 @@ service cloud.firestore {
       (!('fatsTarget' in data) || (data.fatsTarget is number && data.fatsTarget >= 1 && data.fatsTarget <= 1000)) &&
       (!('dietPlanLabel' in data) || isNonEmptyString(data.dietPlanLabel, 40)) &&
       data.waterLiters is number && data.waterLiters >= 0 && data.waterLiters <= 20 &&
+      (!('hydrationDate' in data) || (data.hydrationDate is string && data.hydrationDate.size() == 10 && data.hydrationDate.matches('^\\d{4}-\\d{2}-\\d{2}$'))) &&
       isNonEmptyString(data.bp, 24) &&
       isNonEmptyString(data.hr, 24) &&
       isNonEmptyString(data.spo2, 16) &&
@@ -203,6 +204,28 @@ service cloud.firestore {
       data.updatedAt is timestamp;
     }
 
+    function isValidActivityHistory(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'module', 'action', 'title', 'details',
+        'dateKey', 'timeLabel', 'timestampMs', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'module', 'action', 'title', 'details',
+        'dateKey', 'timeLabel', 'timestampMs', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.ownerId) &&
+      data.ownerId == userId &&
+      data.ownerId == request.auth.uid &&
+      data.module in ['LAZUFit', 'LAZUEat', 'LAZUMed', 'LAZUMind'] &&
+      isNonEmptyString(data.action, 60) &&
+      isNonEmptyString(data.title, 140) &&
+      data.details is string && data.details.size() <= 320 &&
+      data.dateKey is string && data.dateKey.size() == 10 && data.dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+      isNonEmptyString(data.timeLabel, 64) &&
+      data.timestampMs is number && data.timestampMs > 0 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
     match /users/{userId}/hub/{hubId} {
       allow get: if isOwner(userId) && isValidId(hubId);
       allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
@@ -222,7 +245,10 @@ service cloud.firestore {
           incoming().diff(existing()).affectedKeys().hasOnly([
             'calories', 'calorieTarget', 'protein', 'carbs', 'fats',
             'proteinTarget', 'carbsTarget', 'fatsTarget', 'dietPlanLabel',
-            'waterLiters', 'updatedAt'
+            'waterLiters', 'hydrationDate', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'waterLiters', 'hydrationDate', 'updatedAt'
           ]) ||
           incoming().diff(existing()).affectedKeys().hasOnly([
             'bp', 'hr', 'spo2', 'bmi', 'glucose', 'hba1c', 'chol', 'updatedAt'
@@ -350,6 +376,17 @@ service cloud.firestore {
           'progress', 'targetLabel', 'status', 'updatedAt'
         ]);
       allow delete: if isVerifiedOwner(userId) && isValidId(targetId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /users/{userId}/activityHistory/{activityId} {
+      allow get: if isOwner(userId) && isValidId(activityId);
+      allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId) && isValidId(activityId) &&
+        isValidActivityHistory(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedOwner(userId) && isValidId(activityId) && existing().ownerId == request.auth.uid;
     }
   }
 }

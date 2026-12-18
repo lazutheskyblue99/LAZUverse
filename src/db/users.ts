@@ -1,6 +1,7 @@
-import { asc, eq } from 'drizzle-orm';
+import { asc, desc, eq } from 'drizzle-orm';
 import { db } from './index.ts';
 import {
+  activityHistory,
   cvItems,
   gymPlans,
   hubProfiles,
@@ -11,6 +12,8 @@ import {
   workouts,
 } from './schema.ts';
 import type {
+  ActivityHistoryEntry,
+  ActivityModule,
   CvItem,
   GymPlan,
   HubState,
@@ -33,6 +36,7 @@ export interface WorkspacePayload {
   reflections: ReflectionEntry[];
   cvItems: CvItem[];
   targets: TargetGoal[];
+  activityHistory?: ActivityHistoryEntry[];
 }
 
 export async function getOrCreateUser(uid: string, email: string, displayName?: string | null) {
@@ -74,6 +78,7 @@ export async function getUserWorkspace(uid: string): Promise<WorkspacePayload | 
       reflectionRows,
       cvRows,
       targetRows,
+      historyRows,
     ] = await Promise.all([
       db.select().from(hubProfiles).where(eq(hubProfiles.userId, dbUser.id)).limit(1),
       db.select().from(workouts).where(eq(workouts.userId, dbUser.id)).orderBy(asc(workouts.id)),
@@ -90,6 +95,11 @@ export async function getUserWorkspace(uid: string): Promise<WorkspacePayload | 
         .orderBy(asc(reflections.id)),
       db.select().from(cvItems).where(eq(cvItems.userId, dbUser.id)).orderBy(asc(cvItems.id)),
       db.select().from(targets).where(eq(targets.userId, dbUser.id)).orderBy(asc(targets.id)),
+      db
+        .select()
+        .from(activityHistory)
+        .where(eq(activityHistory.userId, dbUser.id))
+        .orderBy(desc(activityHistory.timestampMs)),
     ]);
 
     const profile = hubRows[0];
@@ -113,6 +123,7 @@ export async function getUserWorkspace(uid: string): Promise<WorkspacePayload | 
       fatsTarget: profile.fatsTarget,
       dietPlanLabel: profile.dietPlanLabel,
       waterLiters: profile.waterLiters,
+      hydrationDate: profile.hydrationDate ?? undefined,
       bp: profile.bp,
       hr: profile.hr,
       spo2: profile.spo2,
@@ -183,6 +194,17 @@ export async function getUserWorkspace(uid: string): Promise<WorkspacePayload | 
         targetLabel: row.targetLabel,
         status: row.status as TargetStatus,
       })),
+      activityHistory: historyRows.map((row) => ({
+        id: row.externalId,
+        ownerId: uid,
+        module: row.module as ActivityModule,
+        action: row.action,
+        title: row.title,
+        details: row.details,
+        dateKey: row.dateKey,
+        timeLabel: row.timeLabel,
+        timestampMs: row.timestampMs,
+      })),
     };
   } catch (error) {
     console.error('Database workspace read failed:', error);
@@ -221,6 +243,7 @@ export async function syncUserWorkspace(
           fatsTarget: hub.fatsTarget,
           dietPlanLabel: hub.dietPlanLabel,
           waterLiters: hub.waterLiters,
+          hydrationDate: hub.hydrationDate ?? null,
           bp: hub.bp,
           hr: hub.hr,
           spo2: hub.spo2,
@@ -253,6 +276,7 @@ export async function syncUserWorkspace(
             fatsTarget: hub.fatsTarget,
             dietPlanLabel: hub.dietPlanLabel,
             waterLiters: hub.waterLiters,
+            hydrationDate: hub.hydrationDate ?? null,
             bp: hub.bp,
             hr: hub.hr,
             spo2: hub.spo2,
@@ -357,6 +381,25 @@ export async function syncUserWorkspace(
             status: t.status,
           }))
         );
+      }
+
+      if (Array.isArray(payload.activityHistory)) {
+        await tx.delete(activityHistory).where(eq(activityHistory.userId, dbUser.id));
+        if (payload.activityHistory.length > 0) {
+          await tx.insert(activityHistory).values(
+            payload.activityHistory.map((h) => ({
+              userId: dbUser.id,
+              externalId: h.id,
+              module: h.module,
+              action: h.action,
+              title: h.title,
+              details: h.details,
+              dateKey: h.dateKey,
+              timeLabel: h.timeLabel,
+              timestampMs: h.timestampMs,
+            }))
+          );
+        }
       }
     });
   } catch (error) {

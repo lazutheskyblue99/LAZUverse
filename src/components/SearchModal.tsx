@@ -23,7 +23,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
     gymPlans,
     medicalRecords,
     reflections,
-    cvItems,
+    activityHistory,
   } = useLazu();
   const [queryText, setQueryText] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -87,17 +87,17 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
         icon: 'mood',
       },
       {
-        id: 'mod-work',
-        title: 'LAZUWork · CV & Pipeline',
-        subtitle: 'CV readiness, career pipeline & core skills',
-        module: 'work',
-        moduleLabel: 'LAZUWork',
-        icon: 'work',
+        id: 'mod-history',
+        title: 'History · Activity Tracker',
+        subtitle: 'Log real-time input dari LAZUFit, LAZUEat, LAZUMed & LAZUMind',
+        module: 'history',
+        moduleLabel: 'History',
+        icon: 'history',
       },
       {
         id: 'mod-settings',
         title: 'Settings · All Pages Hub Config',
-        subtitle: 'Enter and modify values across Overview, Fit, Eat, Med, Mind & Work',
+        subtitle: 'Enter and modify values across Overview, Fit, Eat, Med & Mind',
         module: 'settings',
         moduleLabel: 'Settings',
         icon: 'settings',
@@ -137,18 +137,18 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
         moduleLabel: 'LAZUMind',
         icon: 'self_improvement',
       })),
-      ...cvItems.map((cv) => ({
-        id: `hit-${cv.id}`,
-        title: cv.title,
-        subtitle: cv.details || cv.status,
-        module: 'work' as ModuleId,
-        moduleLabel: 'LAZUWork',
-        icon: 'work',
+      ...activityHistory.slice(0, 20).map((act) => ({
+        id: `hit-${act.id}`,
+        title: `${act.module} · ${act.title}`,
+        subtitle: `${act.timeLabel}${act.details ? ` · ${act.details}` : ''}`,
+        module: 'history' as ModuleId,
+        moduleLabel: 'History',
+        icon: 'history',
       })),
     ];
 
     return [...moduleEntries, ...itemHits];
-  }, [cvItems, gymPlans, medicalRecords, reflections, workouts]);
+  }, [activityHistory, gymPlans, medicalRecords, reflections, workouts]);
 
   const filtered = useMemo(() => {
     const q = queryText.trim().toLowerCase();

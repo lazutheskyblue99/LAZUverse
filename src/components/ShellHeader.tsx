@@ -15,7 +15,7 @@ const NAV_TABS: NavTab[] = [
   { id: 'eat', label: 'LAZUEat', icon: 'restaurant' },
   { id: 'med', label: 'LAZUMed', icon: 'monitor_heart' },
   { id: 'mind', label: 'LAZUMind', icon: 'mood' },
-  { id: 'work', label: 'LAZUWork', icon: 'work' },
+  { id: 'history', label: 'History', icon: 'history' },
   { id: 'settings', label: 'Settings', icon: 'settings' },
 ];
 
@@ -38,6 +38,7 @@ export function ShellHeader({ onOpenSearch, heroContent }: ShellHeaderProps) {
     signOutUser,
     gymPlans,
     hub,
+    activityHistory,
     unreadNotifications,
     markNotificationsRead,
   } = useLazu();
@@ -218,7 +219,7 @@ export function ShellHeader({ onOpenSearch, heroContent }: ShellHeaderProps) {
                     Hub Reminders & Alerts
                   </h2>
                   <span className="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
-                    {activeReminders.length + (remainingWaterMl > 0 ? 1 : 0) + (hub.cvReadiness < 100 ? 1 : 0)} Active
+                    {activeReminders.length + (remainingWaterMl > 0 ? 1 : 0) + (activityHistory.length > 0 ? 1 : 0)} Active
                   </span>
                 </header>
                 <ul className="flex flex-col gap-2">
@@ -274,23 +275,23 @@ export function ShellHeader({ onOpenSearch, heroContent }: ShellHeaderProps) {
                     <button
                       type="button"
                       onClick={() => {
-                        setActiveModule('work');
+                        setActiveModule('history');
                         setNotifOpen(false);
                       }}
                       className="w-full text-left p-2.5 rounded-[12px] bg-light-surface-container-low dark:bg-dark-surface-container hover:bg-light-surface-container transition-colors flex items-center justify-between gap-2"
                     >
                       <div>
                         <p className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
-                          CV Readiness {hub.cvReadiness}%
+                          Activity History ({activityHistory.length})
                         </p>
-                        <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                          {hub.cvReadiness >= 100
-                            ? 'CV profile is ready and up to date'
-                            : 'Update CV sections and metrics in LAZUWork'}
+                        <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                          {activityHistory.length > 0
+                            ? `${activityHistory[0].module} · ${activityHistory[0].title}`
+                            : 'Lihat semua log aktivitas real-time'}
                         </p>
                       </div>
-                      <span className="material-symbols-outlined text-[18px] text-warning">
-                        work
+                      <span className="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary">
+                        history
                       </span>
                     </button>
                   </li>

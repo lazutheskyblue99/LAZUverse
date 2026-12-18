@@ -4,6 +4,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import {
@@ -29,6 +30,7 @@ import {
   setDoc,
 } from 'firebase/firestore';
 import {
+  DEFAULT_ACTIVITY_HISTORY,
   DEFAULT_CV_ITEMS,
   DEFAULT_GYM_PLANS,
   DEFAULT_HUB_STATE,
@@ -39,6 +41,7 @@ import {
   LEGACY_DUMMY_IDS,
   formatAutoTimestamp,
   formatIdr,
+  getLocalDateKey,
   normalizeMood,
 } from '../data/defaults';
 import {
@@ -58,6 +61,8 @@ import {
   type LazufinExpenseSnapshot,
 } from '../lib/lazufinSync';
 import type {
+  ActivityHistoryEntry,
+  ActivityModule,
   CvItem,
   GymPlan,
   HubState,
@@ -77,6 +82,27 @@ const LOCAL_STATE_KEY = 'lazuverse_local_state_v2';
 const LEGACY_LOCAL_STATE_KEY = 'lazuverse_local_state_v1';
 const GYM_REMINDERS_KEY = 'auralife_gym_reminders';
 
+function getHydrationStorageKey(uid?: string | null): string {
+  return uid ? `lazuverse_hydration_date_${uid}` : 'lazuverse_hydration_date_local';
+}
+
+function readStoredHydrationDate(uid?: string | null): string | undefined {
+  try {
+    const val = localStorage.getItem(getHydrationStorageKey(uid));
+    return val && /^\d{4}-\d{2}-\d{2}$/.test(val) ? val : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function writeStoredHydrationDate(dateKey: string, uid?: string | null): void {
+  try {
+    localStorage.setItem(getHydrationStorageKey(uid), dateKey);
+  } catch {
+    // ignore storage write error
+  }
+}
+
 interface LocalSnapshot {
   hub: HubState;
   workouts: WorkoutEntry[];
@@ -85,6 +111,7 @@ interface LocalSnapshot {
   reflections: ReflectionEntry[];
   cvItems: CvItem[];
   targets: TargetGoal[];
+  activityHistory: ActivityHistoryEntry[];
 }
 
 function readLocalSnapshot(): LocalSnapshot {
@@ -96,6 +123,7 @@ function readLocalSnapshot(): LocalSnapshot {
     reflections: DEFAULT_REFLECTIONS,
     cvItems: DEFAULT_CV_ITEMS,
     targets: DEFAULT_TARGETS,
+    activityHistory: DEFAULT_ACTIVITY_HISTORY,
   };
   try {
     const raw = localStorage.getItem(LOCAL_STATE_KEY);
@@ -105,10 +133,15 @@ function readLocalSnapshot(): LocalSnapshot {
       return fallback;
     }
     const parsed = JSON.parse(raw) as Partial<LocalSnapshot>;
+    const storedDate =
+      typeof parsed.hub?.hydrationDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.hub.hydrationDate)
+        ? parsed.hub.hydrationDate
+        : readStoredHydrationDate(null) ?? getLocalDateKey();
     return {
       hub: {
         ...DEFAULT_HUB_STATE,
         ...(parsed.hub || {}),
+        hydrationDate: storedDate,
         activeMood: normalizeMood(parsed.hub?.activeMood ?? DEFAULT_HUB_STATE.activeMood),
       },
       workouts: Array.isArray(parsed.workouts) ? parsed.workouts : DEFAULT_WORKOUTS,
@@ -124,6 +157,9 @@ function readLocalSnapshot(): LocalSnapshot {
         : DEFAULT_REFLECTIONS,
       cvItems: Array.isArray(parsed.cvItems) ? parsed.cvItems : DEFAULT_CV_ITEMS,
       targets: Array.isArray(parsed.targets) ? parsed.targets : DEFAULT_TARGETS,
+      activityHistory: Array.isArray(parsed.activityHistory)
+        ? parsed.activityHistory
+        : DEFAULT_ACTIVITY_HISTORY,
     };
   } catch {
     // ignore storage read error
@@ -159,6 +195,9 @@ interface LazuContextValue {
   reflections: ReflectionEntry[];
   cvItems: CvItem[];
   targets: TargetGoal[];
+  activityHistory: ActivityHistoryEntry[];
+  deleteActivityEntry: (entryId: string) => Promise<void>;
+  clearActivityHistory: () => Promise<void>;
   lazufinExpense: LazufinExpenseSnapshot;
   refreshingLazufin: boolean;
   refreshLazufinSync: () => Promise<void>;
@@ -301,8 +340,9 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
   const [activeModule, setActiveModuleState] = useState<ModuleId>(() => {
     const raw = window.location.hash.replace('#', '');
     if (raw === 'target') return 'settings';
+    if (raw === 'work') return 'history';
     const hash = raw as ModuleId;
-    const valid: ModuleId[] = ['overview', 'fit', 'eat', 'med', 'mind', 'work', 'settings'];
+    const valid: ModuleId[] = ['overview', 'fit', 'eat', 'med', 'mind', 'history', 'settings'];
     return valid.includes(hash) ? hash : 'overview';
   });
 
@@ -318,6 +358,8 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [syncingCloud, setSyncingCloud] = useState(false);
+  const [todayDateKey, setTodayDateKey] = useState<string>(() => getLocalDateKey());
+  const rolloverInFlightRef = useRef<string | null>(null);
 
   const [hub, setHub] = useState<HubState>(initialLocal.hub);
   const [workouts, setWorkouts] = useState<WorkoutEntry[]>(initialLocal.workouts);
@@ -328,6 +370,9 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
   const [reflections, setReflections] = useState<ReflectionEntry[]>(initialLocal.reflections);
   const [cvItems, setCvItems] = useState<CvItem[]>(initialLocal.cvItems);
   const [targets, setTargets] = useState<TargetGoal[]>(initialLocal.targets);
+  const [activityHistory, setActivityHistory] = useState<ActivityHistoryEntry[]>(
+    initialLocal.activityHistory
+  );
   const [lazufinExpense, setLazufinExpense] = useState<LazufinExpenseSnapshot>(() =>
     getDefaultLazufinSnapshot()
   );
@@ -365,14 +410,36 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
         setActiveModuleState('settings');
         return;
       }
+      if (raw === 'work') {
+        setActiveModuleState('history');
+        return;
+      }
       const hash = raw as ModuleId;
-      const valid: ModuleId[] = ['overview', 'fit', 'eat', 'med', 'mind', 'work', 'settings'];
+      const valid: ModuleId[] = ['overview', 'fit', 'eat', 'med', 'mind', 'history', 'settings'];
       if (valid.includes(hash)) {
         setActiveModuleState(hash);
       }
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    const syncDate = () => {
+      const next = getLocalDateKey();
+      setTodayDateKey((prev) => (prev === next ? prev : next));
+    };
+    const onVis = () => {
+      if (document.visibilityState === 'visible') syncDate();
+    };
+    const timer = window.setInterval(syncDate, 30_000);
+    window.addEventListener('focus', syncDate);
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', syncDate);
+      document.removeEventListener('visibilitychange', onVis);
+    };
   }, []);
 
   useEffect(() => {
@@ -407,9 +474,10 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
         reflections,
         cvItems,
         targets,
+        activityHistory,
       });
     }
-  }, [user, hub, workouts, gymPlans, medicalRecords, reflections, cvItems, targets]);
+  }, [user, hub, workouts, gymPlans, medicalRecords, reflections, cvItems, targets, activityHistory]);
 
   useEffect(() => {
     void testConnection();
@@ -541,6 +609,7 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
         setReflections(local.reflections);
         setCvItems(local.cvItems);
         setTargets(local.targets);
+        setActivityHistory(local.activityHistory);
         return;
       }
 
@@ -556,6 +625,16 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
         (snap) => {
           if (snap.exists()) {
             const d = snap.data();
+            const updatedAtDate =
+              d.updatedAt && typeof d.updatedAt.toDate === 'function'
+                ? getLocalDateKey(d.updatedAt.toDate())
+                : undefined;
+            const resolvedHydrationDate =
+              typeof d.hydrationDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.hydrationDate)
+                ? d.hydrationDate
+                : readStoredHydrationDate(uid) || updatedAtDate || getLocalDateKey();
+            writeStoredHydrationDate(resolvedHydrationDate, uid);
+
             setHub({
               ownerId: String(d.ownerId || uid),
               displayName: String(d.displayName || DEFAULT_HUB_STATE.displayName),
@@ -574,6 +653,7 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
               fatsTarget: Number(d.fatsTarget ?? DEFAULT_HUB_STATE.fatsTarget),
               dietPlanLabel: String(d.dietPlanLabel || DEFAULT_HUB_STATE.dietPlanLabel),
               waterLiters: Number(d.waterLiters ?? DEFAULT_HUB_STATE.waterLiters),
+              hydrationDate: resolvedHydrationDate,
               bp: String(d.bp || DEFAULT_HUB_STATE.bp),
               hr: String(d.hr || DEFAULT_HUB_STATE.hr),
               spo2: String(d.spo2 || DEFAULT_HUB_STATE.spo2),
@@ -793,6 +873,40 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
         }
       );
 
+      const unsubHistory = onSnapshot(
+        query(
+          collection(db, 'users', uid, 'activityHistory'),
+          where('ownerId', '==', uid),
+          orderBy('timestampMs', 'desc'),
+          limit(200)
+        ),
+        (snap) => {
+          setActivityHistory(
+            snap.docs.map((docSnap) => {
+              const d = docSnap.data();
+              return {
+                id: docSnap.id,
+                ownerId: String(d.ownerId),
+                module: d.module as ActivityModule,
+                action: String(d.action),
+                title: String(d.title),
+                details: String(d.details || ''),
+                dateKey: String(d.dateKey),
+                timeLabel: String(d.timeLabel),
+                timestampMs: Number(d.timestampMs),
+              };
+            })
+          );
+        },
+        (error) => {
+          try {
+            handleFirestoreError(error, OperationType.LIST, `users/${uid}/activityHistory`);
+          } catch (caught) {
+            setAsyncError(caught as Error);
+          }
+        }
+      );
+
       unsubs = [
         unsubHub,
         unsubWorkouts,
@@ -801,6 +915,7 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
         unsubReflections,
         unsubCv,
         unsubTargets,
+        unsubHistory,
       ];
     });
 
@@ -826,6 +941,7 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
           reflections,
           cvItems,
           targets,
+          activityHistory,
         }),
       }).catch(() => {
         // Silently ignore transient network issues during background SQL sync
@@ -835,7 +951,19 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [authReady, cvItems, gymPlans, hub, medicalRecords, reflections, syncingCloud, targets, user, workouts]);
+  }, [
+    activityHistory,
+    authReady,
+    cvItems,
+    gymPlans,
+    hub,
+    medicalRecords,
+    reflections,
+    syncingCloud,
+    targets,
+    user,
+    workouts,
+  ]);
 
   const signInWithGoogle = useCallback(async () => {
     try {
@@ -861,7 +989,9 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
     try {
       const fresh = await fetchLazufinExpenseFromServer(user.uid);
       setLazufinExpense(fresh);
-      setLazufinSyncNonce((n) => n + 1);
+      if (fresh.syncStatus !== 'synced') {
+        setLazufinSyncNonce((n) => n + 1);
+      }
       if (fresh.syncStatus === 'synced') {
         const formatted =
           fresh.currency === 'USD'
@@ -893,18 +1023,178 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
     [showToast, user]
   );
 
+  const recordActivity = useCallback(
+    async (input: {
+      module: ActivityModule;
+      action: string;
+      title: string;
+      details: string;
+      dateKey?: string;
+      timestampMs?: number;
+      customId?: string;
+    }) => {
+      const nowMs = input.timestampMs ?? Date.now();
+      const dt = new Date(nowMs);
+      const dateKey = input.dateKey && /^\d{4}-\d{2}-\d{2}$/.test(input.dateKey)
+        ? input.dateKey
+        : getLocalDateKey(dt);
+      const timeLabel = formatAutoTimestamp(dt);
+      const rawId = input.customId || `act-${nowMs}-${Math.random().toString(36).slice(2, 6)}`;
+      const id = rawId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 128);
+      const action = input.action.trim().slice(0, 60) || 'Input';
+      const title = input.title.trim().slice(0, 140) || action;
+      const details = input.details.trim().slice(0, 320);
+
+      const entry: ActivityHistoryEntry = {
+        id,
+        ownerId: user?.uid || 'local-user',
+        module: input.module,
+        action,
+        title,
+        details,
+        dateKey,
+        timeLabel,
+        timestampMs: nowMs,
+      };
+
+      setActivityHistory((prev) => {
+        if (prev.some((item) => item.id === id)) return prev;
+        return [entry, ...prev].sort((a, b) => b.timestampMs - a.timestampMs);
+      });
+
+      if (user) {
+        const path = `users/${user.uid}/activityHistory/${id}`;
+        const ref = doc(db, 'users', user.uid, 'activityHistory', id);
+        try {
+          if (input.customId) {
+            const existingSnap = await getDoc(ref);
+            if (existingSnap.exists()) return;
+          }
+          await setDoc(ref, {
+            ownerId: user.uid,
+            module: input.module,
+            action,
+            title,
+            details,
+            dateKey,
+            timeLabel,
+            timestampMs: nowMs,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        } catch (error) {
+          handleFirestoreError(error, OperationType.CREATE, path);
+        }
+      }
+    },
+    [user]
+  );
+
+  const deleteActivityEntry = useCallback(
+    async (entryId: string) => {
+      setActivityHistory((prev) => prev.filter((item) => item.id !== entryId));
+      if (user) {
+        const path = `users/${user.uid}/activityHistory/${entryId}`;
+        try {
+          await deleteDoc(doc(db, 'users', user.uid, 'activityHistory', entryId));
+        } catch (error) {
+          handleFirestoreError(error, OperationType.DELETE, path);
+        }
+      }
+      showToast('Riwayat aktivitas dihapus');
+    },
+    [showToast, user]
+  );
+
+  const clearActivityHistory = useCallback(async () => {
+    setActivityHistory([]);
+    if (user) {
+      const uid = user.uid;
+      try {
+        const snap = await getDocs(
+          query(collection(db, 'users', uid, 'activityHistory'), where('ownerId', '==', uid), limit(200))
+        );
+        if (!snap.empty) {
+          const batch = writeBatch(db);
+          snap.docs.forEach((docSnap) => batch.delete(docSnap.ref));
+          await batch.commit();
+        }
+      } catch (error) {
+        handleFirestoreError(error, OperationType.DELETE, `users/${uid}/activityHistory`);
+      }
+    }
+    showToast('Semua riwayat aktivitas dibersihkan');
+  }, [showToast, user]);
+
+  // Automatic daily hydration rollover when the calendar date changes
+  useEffect(() => {
+    if (!authReady || syncingCloud) return;
+    const prevDate = hub.hydrationDate || todayDateKey;
+    if (prevDate === todayDateKey) return;
+
+    const lockKey = `${user?.uid || 'local'}:${prevDate}->${todayDateKey}`;
+    if (rolloverInFlightRef.current === lockKey) return;
+    rolloverInFlightRef.current = lockKey;
+
+    const prevWater = Math.max(0, Math.round(hub.waterLiters * 100) / 100);
+    const rolloverId = `act-hyd-rollover-${prevDate}`;
+
+    const runRollover = async () => {
+      writeStoredHydrationDate(todayDateKey, user?.uid);
+      setHub((prev) => ({
+        ...prev,
+        waterLiters: 0,
+        hydrationDate: todayDateKey,
+      }));
+
+      if (prevWater > 0) {
+        const glasses = Math.round(prevWater / 0.25);
+        await recordActivity({
+          module: 'LAZUEat',
+          action: 'Hydration Harian',
+          title: `Total Minum Harian (${prevDate}): ${prevWater}L`,
+          details: `${glasses} gelas (${prevWater}L) tercatat pada ${prevDate} dan direset ke 0L saat pergantian hari (${todayDateKey}).`,
+          dateKey: prevDate,
+          customId: rolloverId,
+        });
+      }
+
+      if (user) {
+        const path = `users/${user.uid}/hub/default`;
+        try {
+          await updateDoc(doc(db, 'users', user.uid, 'hub', 'default'), {
+            waterLiters: 0,
+            hydrationDate: todayDateKey,
+            updatedAt: serverTimestamp(),
+          });
+        } catch (error) {
+          handleFirestoreError(error, OperationType.UPDATE, path);
+        }
+      }
+    };
+
+    void runRollover().finally(() => {
+      if (rolloverInFlightRef.current === lockKey) {
+        rolloverInFlightRef.current = null;
+      }
+    });
+  }, [authReady, hub.hydrationDate, hub.waterLiters, recordActivity, syncingCloud, todayDateKey, user]);
+
   const updateDiet = useCallback(
     async (calories: number, protein: number, carbs: number, fats: number) => {
       const clampedCal = Math.max(0, Math.min(10000, Math.round(calories)));
       const clampedP = Math.max(0, Math.min(1000, Math.round(protein)));
       const clampedC = Math.max(0, Math.min(2000, Math.round(carbs)));
       const clampedF = Math.max(0, Math.min(1000, Math.round(fats)));
+      const currentDayKey = getLocalDateKey();
+      writeStoredHydrationDate(currentDayKey, user?.uid);
       setHub((prev) => ({
         ...prev,
         calories: clampedCal,
         protein: clampedP,
         carbs: clampedC,
         fats: clampedF,
+        hydrationDate: prev.hydrationDate || currentDayKey,
       }));
       if (user) {
         const path = `users/${user.uid}/hub/default`;
@@ -915,20 +1205,35 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
             carbs: clampedC,
             fats: clampedF,
             waterLiters: hub.waterLiters,
+            hydrationDate: hub.hydrationDate || currentDayKey,
             updatedAt: serverTimestamp(),
           });
         } catch (error) {
           handleFirestoreError(error, OperationType.UPDATE, path);
         }
       }
+      await recordActivity({
+        module: 'LAZUEat',
+        action: 'Nutrition Input',
+        title: `Kalori ${clampedCal.toLocaleString('id-ID')} kcal`,
+        details: `Protein ${clampedP}g · Carbs ${clampedC}g · Fats ${clampedF}g`,
+      });
       showToast('Nutrition totals updated');
     },
-    [hub.waterLiters, showToast, user]
+    [hub.hydrationDate, hub.waterLiters, recordActivity, showToast, user]
   );
 
   const addWaterGlass = useCallback(async () => {
-    const nextWater = Math.min(20, Math.round((hub.waterLiters + 0.25) * 100) / 100);
-    setHub((prev) => ({ ...prev, waterLiters: nextWater }));
+    const currentDayKey = getLocalDateKey();
+    const isNewDay = Boolean(hub.hydrationDate && hub.hydrationDate !== currentDayKey);
+    const baseWater = isNewDay ? 0 : hub.waterLiters;
+    const nextWater = Math.min(20, Math.round((baseWater + 0.25) * 100) / 100);
+    writeStoredHydrationDate(currentDayKey, user?.uid);
+    setHub((prev) => ({
+      ...prev,
+      waterLiters: nextWater,
+      hydrationDate: currentDayKey,
+    }));
     if (user) {
       const path = `users/${user.uid}/hub/default`;
       try {
@@ -938,14 +1243,32 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
           carbs: hub.carbs,
           fats: hub.fats,
           waterLiters: nextWater,
+          hydrationDate: currentDayKey,
           updatedAt: serverTimestamp(),
         });
       } catch (error) {
         handleFirestoreError(error, OperationType.UPDATE, path);
       }
     }
+    await recordActivity({
+      module: 'LAZUEat',
+      action: 'Hydration',
+      title: `Minum Air +250ml (${nextWater}L)`,
+      details: `Total minum hari ini: ${nextWater}L (${Math.round(nextWater / 0.25)} gelas)`,
+      dateKey: currentDayKey,
+    });
     showToast(`Hydration updated to ${nextWater.toFixed(2).replace(/\.00$/, '')}L`);
-  }, [hub.calories, hub.carbs, hub.fats, hub.protein, hub.waterLiters, showToast, user]);
+  }, [
+    hub.calories,
+    hub.carbs,
+    hub.fats,
+    hub.hydrationDate,
+    hub.protein,
+    hub.waterLiters,
+    recordActivity,
+    showToast,
+    user,
+  ]);
 
   const updateVitals = useCallback(
     async (vitals: {
@@ -978,9 +1301,26 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
           handleFirestoreError(error, OperationType.UPDATE, path);
         }
       }
+      await recordActivity({
+        module: 'LAZUMed',
+        action: 'Clinical Vitals',
+        title: 'Update Vitals & Lab Panel',
+        details: `BP ${next.bp} · HR ${next.hr} · SpO2 ${next.spo2} · BMI ${next.bmi} · Glucose ${next.glucose}`,
+      });
       showToast('Clinical vitals & metabolic markers saved');
     },
-    [hub.bmi, hub.bp, hub.chol, hub.glucose, hub.hba1c, hub.hr, hub.spo2, showToast, user]
+    [
+      hub.bmi,
+      hub.bp,
+      hub.chol,
+      hub.glucose,
+      hub.hba1c,
+      hub.hr,
+      hub.spo2,
+      recordActivity,
+      showToast,
+      user,
+    ]
   );
 
   const updateMoodAndEnergy = useCallback(
@@ -999,9 +1339,15 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
           handleFirestoreError(error, OperationType.UPDATE, path);
         }
       }
+      await recordActivity({
+        module: 'LAZUMind',
+        action: 'Mood & Energy',
+        title: `Mood: ${activeMood}`,
+        details: `Energy level ${clampedEnergy}/10`,
+      });
       showToast(`Mood set to ${activeMood} (${clampedEnergy}/10)`);
     },
-    [showToast, user]
+    [recordActivity, showToast, user]
   );
 
   const logWorkout = useCallback(
@@ -1053,9 +1399,15 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
           handleFirestoreError(error, OperationType.WRITE, `users/${user.uid}/workouts/${id}`);
         }
       }
+      await recordActivity({
+        module: 'LAZUFit',
+        action: 'Log Workout',
+        title: name,
+        details: `${details} · ${minutes} min · ${calories} kcal`,
+      });
       showToast(`Logged ${name} (+${calories} kcal)`);
     },
-    [hub.activeBurnBase, hub.activeMinutesBase, showToast, user]
+    [hub.activeBurnBase, hub.activeMinutesBase, recordActivity, showToast, user]
   );
 
   const toggleWorkoutStatus = useCallback(
@@ -1080,8 +1432,14 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
           handleFirestoreError(error, OperationType.UPDATE, path);
         }
       }
+      await recordActivity({
+        module: 'LAZUFit',
+        action: 'Status Workout',
+        title: target.name,
+        details: `Status diubah ke ${nextStatus} (${target.details})`,
+      });
     },
-    [user, workouts]
+    [recordActivity, user, workouts]
   );
 
   const addGymPlan = useCallback(
@@ -1132,9 +1490,15 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
           handleFirestoreError(error, OperationType.CREATE, path);
         }
       }
+      await recordActivity({
+        module: 'LAZUFit',
+        action: 'Gym Plan',
+        title: focus,
+        details: `${day} · ${time} (${duration})`,
+      });
       showToast(`Added gym plan: ${focus}`);
     },
-    [showToast, user]
+    [recordActivity, showToast, user]
   );
 
   const toggleGymReminder = useCallback(
@@ -1212,9 +1576,15 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
           handleFirestoreError(error, OperationType.CREATE, path);
         }
       }
+      await recordActivity({
+        module: 'LAZUMed',
+        action: input.category === 'biomarker' ? 'MCU Biomarker' : 'Medical Record',
+        title,
+        details: `${details} · Status: ${input.status}`,
+      });
       showToast(`Saved medical record: ${title}`);
     },
-    [showToast, user]
+    [recordActivity, showToast, user]
   );
 
   const updateMedicalRecord = useCallback(
@@ -1252,9 +1622,15 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
           handleFirestoreError(error, OperationType.UPDATE, path);
         }
       }
+      await recordActivity({
+        module: 'LAZUMed',
+        action: 'Update Medical',
+        title,
+        details: `${details} · Status: ${input.status}`,
+      });
       showToast(`Updated medical record: ${title}`);
     },
-    [medicalRecords, showToast, user]
+    [medicalRecords, recordActivity, showToast, user]
   );
 
   const deleteMedicalRecord = useCallback(
@@ -1317,9 +1693,16 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
           handleFirestoreError(error, OperationType.WRITE, `users/${user.uid}/reflections/${id}`);
         }
       }
+      await recordActivity({
+        module: 'LAZUMind',
+        action: 'Reflection Check-in',
+        title: `${input.mood} (Energy ${energy}/10)`,
+        details: note,
+        timestampMs: createdAtMs,
+      });
       showToast(`Logged ${input.mood} · ${dateLabel}`);
     },
-    [showToast, user]
+    [recordActivity, showToast, user]
   );
 
   const addCvItem = useCallback(
@@ -1622,9 +2005,15 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
           handleFirestoreError(error, OperationType.UPDATE, path);
         }
       }
+      await recordActivity({
+        module: 'LAZUMind',
+        action: 'Update Reflection',
+        title: `${input.mood} (Energy ${energy}/10)`,
+        details: note,
+      });
       showToast('Reflection updated');
     },
-    [showToast, user]
+    [recordActivity, showToast, user]
   );
 
   const deleteReflection = useCallback(
@@ -1747,6 +2136,8 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
         (input.dietPlanLabel ?? hub.dietPlanLabel).trim().slice(0, 40) ||
         DEFAULT_HUB_STATE.dietPlanLabel;
       const waterLiters = Math.max(0, Math.min(20, Math.round(input.waterLiters * 100) / 100));
+      const currentDayKey = getLocalDateKey();
+      writeStoredHydrationDate(currentDayKey, user?.uid);
 
       setHub((prev) => ({
         ...prev,
@@ -1760,6 +2151,7 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
         fatsTarget,
         dietPlanLabel,
         waterLiters,
+        hydrationDate: currentDayKey,
       }));
 
       if (user) {
@@ -1776,15 +2168,23 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
             fatsTarget,
             dietPlanLabel,
             waterLiters,
+            hydrationDate: currentDayKey,
             updatedAt: serverTimestamp(),
           });
         } catch (error) {
           handleFirestoreError(error, OperationType.UPDATE, path);
         }
       }
+      await recordActivity({
+        module: 'LAZUEat',
+        action: 'Nutrition & Hydration',
+        title: `Kalori ${calories.toLocaleString('id-ID')} kcal · Minum ${waterLiters}L`,
+        details: `P ${protein}g · C ${carbs}g · F ${fats}g · Target ${calorieTarget} kcal (${dietPlanLabel})`,
+        dateKey: currentDayKey,
+      });
       showToast('LAZUEat targets & values saved');
     },
-    [hub.carbsTarget, hub.dietPlanLabel, hub.fatsTarget, hub.proteinTarget, showToast, user]
+    [hub.carbsTarget, hub.dietPlanLabel, hub.fatsTarget, hub.proteinTarget, recordActivity, showToast, user]
   );
 
   const updateFitnessMetrics = useCallback(
@@ -1805,9 +2205,15 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
           handleFirestoreError(error, OperationType.UPDATE, path);
         }
       }
+      await recordActivity({
+        module: 'LAZUFit',
+        action: 'Fitness Metrics',
+        title: 'Update Active Burn & Minutes',
+        details: `Active burn ${activeBurnBase} kcal · Active minutes ${activeMinutesBase} min`,
+      });
       showToast('LAZUFit metrics saved');
     },
-    [showToast, user]
+    [recordActivity, showToast, user]
   );
 
   const updateWorkoutEntry = useCallback(
@@ -1850,9 +2256,15 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
           handleFirestoreError(error, OperationType.UPDATE, path);
         }
       }
+      await recordActivity({
+        module: 'LAZUFit',
+        action: 'Update Workout',
+        title: name,
+        details: `${details} · ${minutes} min · ${calories} kcal · ${input.status}`,
+      });
       showToast(`Updated workout: ${name}`);
     },
-    [showToast, user]
+    [recordActivity, showToast, user]
   );
 
   const deleteWorkoutEntry = useCallback(
@@ -1990,13 +2402,17 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
   );
 
   const clearAllUserData = useCallback(async () => {
-    setHub(DEFAULT_HUB_STATE);
+    const freshToday = getLocalDateKey();
+    const freshHub: HubState = { ...DEFAULT_HUB_STATE, hydrationDate: freshToday };
+    setHub(freshHub);
     setWorkouts([]);
     setGymPlans([]);
     setMedicalRecords([]);
     setReflections([]);
     setCvItems([]);
     setTargets([]);
+    setActivityHistory([]);
+    writeStoredHydrationDate(freshToday, user?.uid);
 
     try {
       localStorage.removeItem(LEGACY_LOCAL_STATE_KEY);
@@ -2009,7 +2425,7 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
     if (user) {
       const uid = user.uid;
       const hubRef = doc(db, 'users', uid, 'hub', 'default');
-      const { ownerId: _ignore, ...hubRest } = DEFAULT_HUB_STATE;
+      const { ownerId: _ignore, ...hubRest } = freshHub;
       const collectionNames = [
         'workouts',
         'gymPlans',
@@ -2017,6 +2433,7 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
         'reflections',
         'cvItems',
         'targets',
+        'activityHistory',
       ] as const;
 
       try {
@@ -2026,7 +2443,7 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
         await Promise.all(
           collectionNames.map(async (name) => {
             const snap = await getDocs(
-              query(collection(db, 'users', uid, name), where('ownerId', '==', uid), limit(50))
+              query(collection(db, 'users', uid, name), where('ownerId', '==', uid), limit(200))
             );
             snap.docs.forEach((docSnap) => {
               batch.delete(docSnap.ref);
@@ -2077,6 +2494,9 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
       reflections,
       cvItems,
       targets,
+      activityHistory,
+      deleteActivityEntry,
+      clearActivityHistory,
       lazufinExpense,
       refreshingLazufin,
       refreshLazufinSync,
@@ -2136,6 +2556,9 @@ export function LazuProvider({ children }: { children: React.ReactNode }) {
       reflections,
       cvItems,
       targets,
+      activityHistory,
+      deleteActivityEntry,
+      clearActivityHistory,
       lazufinExpense,
       refreshingLazufin,
       refreshLazufinSync,

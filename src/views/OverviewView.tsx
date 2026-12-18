@@ -56,7 +56,7 @@ export function OverviewHero() {
             isMobilePreview ? 'text-body-sm' : 'text-body-sm md:text-body-lg'
           } text-light-on-primary-container text-pretty`}
         >
-          Track your wellness, mood, career readiness, and monthly targets in one place.
+          Track your wellness, mood, daily hydration, and activity history in one place.
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2 md:gap-3">
@@ -119,7 +119,7 @@ export function OverviewView() {
     gymPlans,
     medicalRecords,
     reflections,
-    cvItems,
+    activityHistory,
     lazufinExpense,
     refreshingLazufin,
     refreshLazufinSync,
@@ -179,9 +179,10 @@ export function OverviewView() {
   const fatsPct = Math.min(100, Math.round((hub.fats / Math.max(1, hub.fatsTarget)) * 100));
   const waterPct = Math.min(100, Math.round((hub.waterLiters / 2.5) * 100));
 
-  const pendingCvCount = cvItems.filter(
-    (item) => item.itemType === 'experience' && item.status === 'Needs Review'
+  const regularMedCount = medicalRecords.filter(
+    (r) => r.icon !== 'vital_signs' && r.icon !== 'ecg_heart'
   ).length;
+  const hasVitals = hub.bp !== '-' || hub.hr !== '-' || hub.glucose !== '-';
 
   const fitScore =
     hub.activeMinutesBase > 0 || workouts.length > 0
@@ -207,17 +208,16 @@ export function OverviewView() {
         )
       : 0;
   const mindScore = reflections.length > 0 ? Math.round((hub.energyLevel / 10) * 100) : 0;
-  const workScore = hub.cvReadiness;
-  const activeScores = [fitScore, eatScore, mindScore, workScore].filter((s) => s > 0);
+  const medScore =
+    regularMedCount > 0 || hasVitals
+      ? Math.min(100, regularMedCount * 20 + (hasVitals ? 40 : 0))
+      : 0;
+  const activeScores = [fitScore, eatScore, medScore, mindScore].filter((s) => s > 0);
   const wellnessScore =
     activeScores.length > 0
       ? Math.round(activeScores.reduce((sum, s) => sum + s, 0) / activeScores.length)
       : 0;
 
-  const regularMedCount = medicalRecords.filter(
-    (r) => r.icon !== 'vital_signs' && r.icon !== 'ecg_heart'
-  ).length;
-  const hasVitals = hub.bp !== '-' || hub.hr !== '-' || hub.glucose !== '-';
   const medSummary =
     regularMedCount > 0
       ? `${regularMedCount} MCU record${regularMedCount === 1 ? '' : 's'} logged`
@@ -304,7 +304,7 @@ export function OverviewView() {
               </span>
             </div>
             <div className="flex flex-col items-center gap-1.5">
-              <p className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums leading-tight">
+              <p className="font-headline text-headline-lg-mobile xl:text-[28px] font-bold text-light-on-surface dark:text-dark-on-surface tabular-nums leading-tight whitespace-nowrap">
                 {formatExpenseAmount(lazufinExpense.totalExpense)}
               </p>
               <div className="flex items-center justify-center gap-2">
@@ -855,7 +855,7 @@ export function OverviewView() {
                 Personal Modules
               </h2>
               <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Jump to any tracker or update CV
+                Jump to any tracker or review history
               </p>
             </div>
             <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-primary text-light-on-primary">
@@ -956,29 +956,25 @@ export function OverviewView() {
                   className="material-symbols-outlined text-[20px] text-light-primary dark:text-dark-primary"
                   aria-hidden="true"
                 >
-                  work
+                  history
                 </span>
                 <div className="min-w-0">
                   <p className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">
-                    CV &amp; Resume
+                    Activity History
                   </p>
                   <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
-                    {cvItems.length === 0 && hub.cvReadiness === 0
-                      ? `${hub.cvVersion} · No CV items yet`
-                      : `${hub.cvVersion} · ${
-                          pendingCvCount > 0
-                            ? `${pendingCvCount} section pending`
-                            : `${cvItems.length} item${cvItems.length === 1 ? '' : 's'} saved`
-                        }`}
+                    {activityHistory.length === 0
+                      ? 'Belum ada aktivitas tercatat'
+                      : `${activityHistory.length} log · ${activityHistory[0].module} (${activityHistory[0].timeLabel})`}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
-                onClick={() => setActiveModule('work')}
+                onClick={() => setActiveModule('history')}
                 className="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline shrink-0"
               >
-                Edit CV
+                View History
               </button>
             </li>
           </ul>
