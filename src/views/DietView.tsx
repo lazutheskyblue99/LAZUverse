@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLazu } from '../context/LazuContext';
 import {
+  getLocalDateKey,
   WEEKLY_CALORIE_BALANCE,
   YEARLY_CALORIE_AVERAGE,
 } from '../data/defaults';
@@ -61,7 +62,7 @@ export function DietView({
   quickOpen: boolean;
   onCloseQuick: () => void;
 }) {
-  const { hub, updateDiet, addWaterGlass, isMobilePreview } = useLazu();
+  const { hub, activityHistory, updateDiet, addWaterGlass, isMobilePreview } = useLazu();
 
   const [calInput, setCalInput] = useState(String(hub.calories));
   const [proInput, setProInput] = useState(String(hub.protein));
@@ -104,6 +105,103 @@ export function DietView({
         }
       : bar
   );
+
+  // Build daily hydration map (dateKey -> liters) from activityHistory + today's live hub.waterLiters
+  const nowDate = new Date();
+  const todayKey = getLocalDateKey(nowDate);
+  const dailyHydrationMap = new Map<string, number>();
+
+  for (const entry of activityHistory) {
+    if (entry.module !== 'LAZUEat') continue;
+    const isHydrationEntry =
+      entry.action.toLowerCase().includes('hydration') ||
+      entry.title.toLowerCase().includes('minum');
+    if (!isHydrationEntry || !entry.dateKey) continue;
+
+    const match =
+      entry.title.match(/([0-9]+(?:\.[0-9]+)?)\s*L\b/i) ||
+      entry.details.match(/([0-9]+(?:\.[0-9]+)?)\s*L\b/i);
+    if (!match) continue;
+    const liters = Math.max(0, Math.round(Number(match[1]) * 100) / 100);
+    if (!Number.isFinite(liters)) continue;
+
+    const existing = dailyHydrationMap.get(entry.dateKey) ?? 0;
+    if (liters > existing) {
+      dailyHydrationMap.set(entry.dateKey, liters);
+    }
+  }
+
+  if (!hub.hydrationDate || hub.hydrationDate === todayKey) {
+    dailyHydrationMap.set(todayKey, Math.max(0, Math.round(hub.waterLiters * 100) / 100));
+  }
+
+  const formatLiters = (val: number) =>
+    val > 0 ? `${Number(val.toFixed(2))}L` : '0';
+
+  const dayOfWeek = nowDate.getDay(); // 0=Sun, 1=Mon, ...
+  const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+  const mondayDate = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate() + mondayOffset);
+  const weekDayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  const weeklyHydrationBars = weekDayLabels.map((day, idx) => {
+    const dt = new Date(mondayDate.getFullYear(), mondayDate.getMonth(), mondayDate.getDate() + idx);
+    const key = getLocalDateKey(dt);
+    const liters = dailyHydrationMap.get(key) ?? 0;
+    const isToday = key === todayKey;
+    const height = liters > 0 ? Math.min(100, Math.max(12, Math.round((liters / 2.5) * 100))) : 0;
+    return {
+      day,
+      key,
+      liters,
+      height,
+      isToday,
+      tone: liters >= 2.5 ? ('success' as const) : isToday ? ('primary' as const) : ('tertiary' as const),
+    };
+  });
+
+  const weeklyWaterTotal = Math.round(
+    weeklyHydrationBars.reduce((sum, b) => sum + b.liters, 0) * 100
+  ) / 100;
+  const activeWeeklyWaterDays = weeklyHydrationBars.filter((b) => b.liters > 0);
+  const weeklyWaterAvg =
+    activeWeeklyWaterDays.length > 0
+      ? Math.round((weeklyWaterTotal / activeWeeklyWaterDays.length) * 100) / 100
+      : 0;
+
+  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const currentMonthIdx = nowDate.getMonth();
+
+  const yearlyHydrationBars = monthNames.map((month, idx) => {
+    const prefix = `${currentYear}-${String(idx + 1).padStart(2, '0')}-`;
+    const values: number[] = [];
+    dailyHydrationMap.forEach((liters, key) => {
+      if (key.startsWith(prefix) && liters > 0) {
+        values.push(liters);
+      }
+    });
+    const avgLiters =
+      values.length > 0
+        ? Math.round((values.reduce((sum, v) => sum + v, 0) / values.length) * 100) / 100
+        : 0;
+    const height =
+      avgLiters > 0 ? Math.min(100, Math.max(12, Math.round((avgLiters / 2.5) * 100))) : 0;
+    const isCurrent = idx === currentMonthIdx;
+    return {
+      month,
+      liters: avgLiters,
+      height,
+      tone: avgLiters >= 2.5 ? ('success' as const) : isCurrent ? ('current' as const) : ('primary' as const),
+      isCurrent,
+    };
+  });
+
+  const activeYearlyMonths = yearlyHydrationBars.filter((b) => b.liters > 0);
+  const yearlyWaterAvg =
+    activeYearlyMonths.length > 0
+      ? Math.round(
+          (activeYearlyMonths.reduce((sum, b) => sum + b.liters, 0) / activeYearlyMonths.length) * 100
+        ) / 100
+      : 0;
 
   const handleQuickSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -227,7 +325,7 @@ export function DietView({
         {/* Calorie Budget Summary */}
         <article
           className={`${
-            isMobilePreview ? 'p-4' : 'lg:col-span-4 p-5 md:p-6'
+            isMobilePreview ? 'order-2 p-4' : 'order-2 lg:order-1 lg:col-span-4 p-5 md:p-6'
           } rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant/60 shadow-sm flex flex-col justify-between gap-4`}
         >
           <header className="flex items-start justify-between">
@@ -264,7 +362,7 @@ export function DietView({
         {/* Macro Targets */}
         <article
           className={`${
-            isMobilePreview ? 'p-4' : 'lg:col-span-5 p-5 md:p-6'
+            isMobilePreview ? 'order-3 p-4' : 'order-3 lg:order-2 lg:col-span-5 p-5 md:p-6'
           } rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant/60 shadow-sm flex flex-col justify-between gap-4`}
         >
           <header className="flex items-center justify-between">
@@ -315,7 +413,7 @@ export function DietView({
         {/* Hydration Highlight Card */}
         <article
           className={`${
-            isMobilePreview ? 'p-4' : 'lg:col-span-3 p-5 md:p-6'
+            isMobilePreview ? 'order-1 p-4' : 'order-1 lg:order-3 lg:col-span-3 p-5 md:p-6'
           } rounded-xl bg-gradient-to-br from-light-primary-container to-light-primary text-light-on-primary shadow-md flex flex-col justify-between gap-4`}
         >
           <header className="flex flex-col gap-1">
@@ -351,7 +449,7 @@ export function DietView({
         {/* 7-Day Calorie Balance */}
         <article
           className={`${
-            isMobilePreview ? 'p-4' : 'lg:col-span-5 p-5 md:p-6'
+            isMobilePreview ? 'order-4 p-4' : 'order-4 lg:col-span-5 p-5 md:p-6'
           } rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant/60 shadow-sm flex flex-col justify-between gap-5`}
         >
           <header className="flex items-center justify-between gap-2">
@@ -395,7 +493,7 @@ export function DietView({
         {/* Yearly Monthly Average */}
         <article
           className={`${
-            isMobilePreview ? 'p-4' : 'lg:col-span-7 p-5 md:p-6'
+            isMobilePreview ? 'order-5 p-4' : 'order-5 lg:col-span-7 p-5 md:p-6'
           } rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant/60 shadow-sm flex flex-col justify-between gap-5`}
         >
           <header className="flex items-start justify-between gap-2">
@@ -448,6 +546,131 @@ export function DietView({
                   <span
                     className={`font-label text-label-sm ${
                       bar.tone === 'current'
+                        ? 'text-light-primary dark:text-dark-primary'
+                        : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                    }`}
+                  >
+                    {bar.month}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </article>
+
+        {/* Weekly Hydration Resume */}
+        <article
+          className={`${
+            isMobilePreview ? 'order-6 p-4' : 'order-6 lg:col-span-5 p-5 md:p-6'
+          } rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant/60 shadow-sm flex flex-col justify-between gap-5`}
+        >
+          <header className="flex items-start justify-between gap-2">
+            <div>
+              <h2 className="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">
+                Weekly Hydration
+              </h2>
+              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                Target: 2.5L/day · Total minggu ini {formatLiters(weeklyWaterTotal)}
+                {weeklyWaterTotal === 0 ? 'L' : ''}
+              </p>
+            </div>
+            <span
+              role="status"
+              className="inline-flex items-center px-2.5 py-1 rounded-full bg-light-primary/10 dark:bg-dark-primary/15 text-light-primary dark:text-dark-primary tabular-nums shrink-0"
+            >
+              <span className="font-label text-label-sm">
+                Avg {weeklyWaterAvg > 0 ? `${weeklyWaterAvg}L` : '0L'}
+              </span>
+            </span>
+          </header>
+          <div className="grid grid-cols-7 gap-2 items-end h-56 pt-4 border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+            {weeklyHydrationBars.map((bar) => (
+              <div key={bar.key} className="flex flex-col items-center gap-1.5 h-full justify-end">
+                <div className="flex-1 w-full flex flex-col items-center justify-end gap-1">
+                  <span className="font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                    {formatLiters(bar.liters)}
+                  </span>
+                  <div
+                    className={`w-full max-w-8 min-h-[3px] rounded-sm ${
+                      bar.height === 0
+                        ? 'bg-light-surface-container-high dark:bg-dark-surface-container-highest'
+                        : bar.tone === 'success'
+                          ? 'bg-success'
+                          : bar.tone === 'primary'
+                            ? 'bg-light-primary dark:bg-dark-primary'
+                            : 'bg-light-tertiary dark:bg-dark-tertiary'
+                    }`}
+                    style={{ height: `${bar.height}%` }}
+                  />
+                </div>
+                <span
+                  className={`font-label text-label-sm ${
+                    bar.isToday
+                      ? 'text-light-primary dark:text-dark-primary font-semibold'
+                      : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                  }`}
+                >
+                  {bar.day}
+                </span>
+              </div>
+            ))}
+          </div>
+        </article>
+
+        {/* Yearly Monthly Average Hydration */}
+        <article
+          className={`${
+            isMobilePreview ? 'order-7 p-4' : 'order-7 lg:col-span-7 p-5 md:p-6'
+          } rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant/60 shadow-sm flex flex-col justify-between gap-5`}
+        >
+          <header className="flex items-start justify-between gap-2">
+            <div>
+              <h2 className="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">
+                Yearly Monthly Average Hydration ({currentYear})
+              </h2>
+              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                Monthly daily-average hydration · Target: 2.5L/day
+              </p>
+            </div>
+            <span
+              role="status"
+              className="inline-flex items-center px-2.5 py-1 rounded-full bg-success-container text-on-success-container tabular-nums shrink-0"
+            >
+              <span className="font-label text-label-sm">
+                Avg {yearlyWaterAvg > 0 ? `${yearlyWaterAvg}L` : '0L'}
+              </span>
+            </span>
+          </header>
+          <div className="overflow-x-auto no-scrollbar">
+            <div className="grid grid-cols-12 gap-1.5 items-end h-56 min-w-[460px] pt-4 border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+              {yearlyHydrationBars.map((bar) => (
+                <div key={bar.month} className="flex flex-col items-center gap-1.5 h-full justify-end">
+                  <div className="flex-1 w-full flex flex-col items-center justify-end gap-1">
+                    <span
+                      className={`font-mono text-label-sm tabular-nums ${
+                        bar.isCurrent
+                          ? 'text-light-primary dark:text-dark-primary'
+                          : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
+                      }`}
+                    >
+                      {formatLiters(bar.liters)}
+                    </span>
+                    <div
+                      className={`w-full max-w-6 min-h-[3px] rounded-sm ${
+                        bar.height === 0
+                          ? 'bg-light-surface-container-high dark:bg-dark-surface-container-highest'
+                          : bar.tone === 'success'
+                            ? 'bg-success'
+                            : bar.isCurrent
+                              ? 'bg-light-primary dark:bg-dark-primary ring-2 ring-light-primary-container/40'
+                              : 'bg-light-primary dark:bg-dark-primary'
+                      }`}
+                      style={{ height: `${bar.height}%` }}
+                    />
+                  </div>
+                  <span
+                    className={`font-label text-label-sm ${
+                      bar.isCurrent
                         ? 'text-light-primary dark:text-dark-primary'
                         : 'text-light-on-surface-variant dark:text-dark-on-surface-variant'
                     }`}

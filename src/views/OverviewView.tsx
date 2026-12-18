@@ -135,6 +135,7 @@ export function OverviewView() {
   const [energyDraft, setEnergyDraft] = useState<number>(hub.energyLevel);
   const [moodNoteDraft, setMoodNoteDraft] = useState('');
   const [savingMood, setSavingMood] = useState(false);
+  const [showExpenseNominal, setShowExpenseNominal] = useState(false);
   const [liveClock, setLiveClock] = useState(() => new Date());
 
   useEffect(() => {
@@ -170,6 +171,11 @@ export function OverviewView() {
     lazufinExpense.currency === 'USD'
       ? `$${Math.round(amount / 15500).toLocaleString('en-US')}`
       : formatIdr(amount);
+
+  const maskedExpenseAmount = lazufinExpense.currency === 'USD' ? '$ •••••' : 'Rp •••••••';
+  const displayedExpenseAmount = showExpenseNominal
+    ? formatExpenseAmount(lazufinExpense.totalExpense)
+    : maskedExpenseAmount;
 
   const activeReminders = gymPlans.filter((p) => p.remind);
   const caloriePct = Math.min(100, Math.round((hub.calories / Math.max(1, hub.calorieTarget)) * 100));
@@ -264,16 +270,54 @@ export function OverviewView() {
               </p>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
+              <div
+                role="group"
+                aria-label="Opsi tampilan nominal Monthly Expense"
+                className="inline-flex items-center gap-0.5 p-0.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/50 dark:border-dark-outline-variant/50"
+              >
+                <button
+                  type="button"
+                  onClick={() => setShowExpenseNominal(false)}
+                  aria-pressed={!showExpenseNominal}
+                  aria-label="Hidden"
+                  title="Hidden"
+                  className={`inline-flex items-center justify-center w-6 h-6 rounded-full transition-colors duration-state-change ${
+                    !showExpenseNominal
+                      ? 'bg-light-primary text-light-on-primary shadow-sm'
+                      : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                    visibility_off
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowExpenseNominal(true)}
+                  aria-pressed={showExpenseNominal}
+                  aria-label="View Nominal"
+                  title="View Nominal"
+                  className={`inline-flex items-center justify-center w-6 h-6 rounded-full transition-colors duration-state-change ${
+                    showExpenseNominal
+                      ? 'bg-light-primary text-light-on-primary shadow-sm'
+                      : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                    visibility
+                  </span>
+                </button>
+              </div>
               <button
                 type="button"
                 onClick={() => void refreshLazufinSync()}
                 disabled={refreshingLazufin}
                 aria-label="Refresh Monthly Expense from LAZUFin"
                 title={user ? 'Sync langsung dari LAZUFin' : 'Login Google & Sync LAZUFin'}
-                className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-primary dark:text-dark-primary hover:bg-light-primary hover:text-light-on-primary disabled:opacity-60 transition-colors duration-state-change"
+                className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-primary dark:text-dark-primary hover:bg-light-primary hover:text-light-on-primary disabled:opacity-60 transition-colors duration-state-change"
               >
                 <span
-                  className={`material-symbols-outlined text-[16px] ${
+                  className={`material-symbols-outlined text-[15px] ${
                     refreshingLazufin ? 'animate-spin' : ''
                   }`}
                   aria-hidden="true"
@@ -281,18 +325,6 @@ export function OverviewView() {
                   refresh
                 </span>
               </button>
-              <a
-                href={EXPENSE_APP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open LAZUFin"
-                title="Open LAZUFin"
-                className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-primary dark:text-dark-primary hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change"
-              >
-                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                  open_in_new
-                </span>
-              </a>
             </div>
           </header>
 
@@ -305,7 +337,7 @@ export function OverviewView() {
             </div>
             <div className="flex flex-col items-center gap-1.5">
               <p className="font-headline text-headline-lg-mobile xl:text-[28px] font-bold text-light-on-surface dark:text-dark-on-surface tabular-nums leading-tight whitespace-nowrap">
-                {formatExpenseAmount(lazufinExpense.totalExpense)}
+                {displayedExpenseAmount}
               </p>
               <div className="flex items-center justify-center gap-2">
                 <span
@@ -879,7 +911,7 @@ export function OverviewView() {
                     Expense Tracker
                   </p>
                   <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate tabular-nums">
-                    LAZUFin · {formatExpenseAmount(lazufinExpense.totalExpense)} ({lazufinExpense.shortPeriod})
+                    LAZUFin · {displayedExpenseAmount} ({lazufinExpense.shortPeriod})
                   </p>
                 </div>
               </div>
