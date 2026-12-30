@@ -11,6 +11,7 @@ import {
   type WorkoutTypeConfig,
 } from '../data/workoutTypes';
 import type {
+  BiologicalSex,
   GymPlan,
   MedicalRecord,
   MedicalStatus,
@@ -172,6 +173,33 @@ function readTdeePrefs(): TdeePrefs {
   }
 }
 
+function readStoredTdeePhysical(): {
+  age?: number;
+  gender?: BiologicalSex;
+  heightCm?: number;
+  hasStored: boolean;
+} {
+  try {
+    const raw = localStorage.getItem(TDEE_PREFS_KEY);
+    if (!raw) return { hasStored: false };
+    const parsed = JSON.parse(raw) as Partial<TdeePrefs>;
+    const ageNum = parsed.age ? Number(parsed.age) : NaN;
+    const heightNum = parsed.height ? Number(parsed.height) : NaN;
+    const gender: BiologicalSex | undefined =
+      parsed.gender === 'female' ? 'Perempuan' : parsed.gender === 'male' ? 'Laki-laki' : undefined;
+    return {
+      hasStored: true,
+      ...(Number.isFinite(ageNum) && ageNum >= 1 && ageNum <= 120 ? { age: Math.round(ageNum) } : {}),
+      ...(gender ? { gender } : {}),
+      ...(Number.isFinite(heightNum) && heightNum >= 50 && heightNum <= 250
+        ? { heightCm: Number(heightNum.toFixed(1)) }
+        : {}),
+    };
+  } catch {
+    return { hasStored: false };
+  }
+}
+
 function calculateTdeeData(prefs: TdeePrefs): {
   bmr: number;
   maintenanceKcal: number;
@@ -191,7 +219,8 @@ function calculateTdeeData(prefs: TdeePrefs): {
 
   const computeMacros = (targetKcal: number, mode: TdeeGoalId) => {
     const pro = Math.round(w * (mode === 'cutting' ? 2.0 : 1.8));
-    const fat = Math.round((targetKcal * 0.25) / 9);
+    const fatShare = mode === 'cutting' ? 0.35 : 0.25;
+    const fat = Math.round((targetKcal * fatShare) / 9);
     const carb = Math.max(50, Math.round((targetKcal - pro * 4 - fat * 9) / 4));
     return { pro, fat, carb };
   };
@@ -285,6 +314,7 @@ function EditableWorkoutRow({
       calories: number;
       minutes: number;
       status: WorkoutStatus;
+      workoutDate?: string;
     }
   ) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
@@ -294,6 +324,7 @@ function EditableWorkoutRow({
   const [calories, setCalories] = useState(String(item.calories));
   const [minutes, setMinutes] = useState(String(item.minutes));
   const [status, setStatus] = useState<WorkoutStatus>(item.status);
+  const [workoutDate, setWorkoutDate] = useState(item.workoutDate || '');
 
   useEffect(() => {
     setName(item.name);
@@ -301,6 +332,7 @@ function EditableWorkoutRow({
     setCalories(String(item.calories));
     setMinutes(String(item.minutes));
     setStatus(item.status);
+    setWorkoutDate(item.workoutDate || '');
   }, [item]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -311,6 +343,7 @@ function EditableWorkoutRow({
       calories: Number(calories) || 0,
       minutes: Number(minutes) || 1,
       status,
+      ...(workoutDate ? { workoutDate } : {}),
     });
   };
 
@@ -321,7 +354,18 @@ function EditableWorkoutRow({
         isMobilePreview ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-12'
       } gap-2.5 items-end p-3.5 rounded-[12px] bg-light-surface-container-low/70 dark:bg-dark-surface-container/60 border border-light-outline-variant/50 dark:border-dark-outline-variant/50`}
     >
-      <label className={`${isMobilePreview ? '' : 'md:col-span-3'} flex flex-col gap-1`}>
+      <label className={`${isMobilePreview ? '' : 'md:col-span-2'} flex flex-col gap-1`}>
+        <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          Date
+        </span>
+        <input
+          type="date"
+          value={workoutDate}
+          onChange={(e) => setWorkoutDate(e.target.value)}
+          className={`${inputCls} tabular-nums`}
+        />
+      </label>
+      <label className={`${isMobilePreview ? '' : 'md:col-span-2'} flex flex-col gap-1`}>
         <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
           Exercise
         </span>
@@ -333,7 +377,7 @@ function EditableWorkoutRow({
           className={inputCls}
         />
       </label>
-      <label className={`${isMobilePreview ? '' : 'md:col-span-3'} flex flex-col gap-1`}>
+      <label className={`${isMobilePreview ? '' : 'md:col-span-2'} flex flex-col gap-1`}>
         <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
           Sets / Details
         </span>
@@ -775,10 +819,13 @@ function EditableMedicalRow({
           className={inputCls}
         >
           <option value="Normal">Normal</option>
+          <option value="Abnormal">Abnormal</option>
           <option value="Borderline">Borderline</option>
           <option value="Verified">Verified</option>
           <option value="Done">Done</option>
           <option value="Active">Active</option>
+          <option value="Rawat Jalan">Rawat Jalan</option>
+          <option value="Rawat Inap">Rawat Inap</option>
         </select>
       </label>
       <label className={`${isMobilePreview ? '' : 'md:col-span-1'} flex flex-col gap-1`}>
@@ -962,6 +1009,7 @@ export function SettingsView({
     addGymPlan,
     updateGymPlan,
     deleteGymPlan,
+    updatePhysicalProfile,
     addMedicalRecord,
     updateMedicalRecord,
     deleteMedicalRecord,
@@ -1035,7 +1083,23 @@ export function SettingsView({
   const [tdeePrefs, setTdeePrefs] = useState<TdeePrefs>(() => readTdeePrefs());
   const [tdeeSyncedLabel, setTdeeSyncedLabel] = useState<string | null>(null);
 
-  // LAZUMed
+  // LAZUMed (falls back to saved TDEE prefs so user input is never blank/lost)
+  const storedTdeePhysical = useMemo(() => readStoredTdeePhysical(), []);
+  const [profileAge, setProfileAge] = useState(
+    hub.age ? String(hub.age) : storedTdeePhysical.age ? String(storedTdeePhysical.age) : ''
+  );
+  const [profileGender, setProfileGender] = useState<BiologicalSex>(
+    hub.gender || storedTdeePhysical.gender || 'Laki-laki'
+  );
+  const [profileHeightCm, setProfileHeightCm] = useState(
+    hub.heightCm
+      ? String(hub.heightCm)
+      : storedTdeePhysical.heightCm
+        ? String(storedTdeePhysical.heightCm)
+        : ''
+  );
+  const hasUnsyncedTdeePhysical =
+    storedTdeePhysical.hasStored && (!hub.age || !hub.gender || !hub.heightCm);
   const [editingPanelId, setEditingPanelId] = useState<string | null>(null);
   const [panelEditName, setPanelEditName] = useState('');
   const [panelGroup, setPanelGroup] = useState<'vital_signs' | 'ecg_heart'>('vital_signs');
@@ -1065,6 +1129,42 @@ export function SettingsView({
     setActiveMood(hub.activeMood);
     setEnergyLevel(String(hub.energyLevel));
   }, [hub]);
+
+  // Sync physical profile inputs ONLY when actual cloud values change (never clear user drafts)
+  useEffect(() => {
+    if (hub.age) setProfileAge(String(hub.age));
+  }, [hub.age]);
+  useEffect(() => {
+    if (hub.gender === 'Laki-laki' || hub.gender === 'Perempuan') {
+      setProfileGender(hub.gender);
+    }
+  }, [hub.gender]);
+  useEffect(() => {
+    if (hub.heightCm) setProfileHeightCm(String(hub.heightCm));
+  }, [hub.heightCm]);
+
+  const handleSavePhysicalProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const ageNum = profileAge ? Number(profileAge) : undefined;
+    const heightNum = profileHeightCm ? Number(profileHeightCm) : undefined;
+    const nextTdeePrefs: TdeePrefs = {
+      ...tdeePrefs,
+      gender: profileGender === 'Perempuan' ? 'female' : 'male',
+      ...(ageNum && Number.isFinite(ageNum) ? { age: String(Math.round(ageNum)) } : {}),
+      ...(heightNum && Number.isFinite(heightNum) ? { height: String(heightNum) } : {}),
+    };
+    setTdeePrefs(nextTdeePrefs);
+    try {
+      localStorage.setItem(TDEE_PREFS_KEY, JSON.stringify(nextTdeePrefs));
+    } catch {
+      // ignore
+    }
+    await updatePhysicalProfile({
+      age: ageNum,
+      gender: profileGender,
+      heightCm: heightNum,
+    });
+  };
 
   useEffect(() => {
     if (!editingPanelId) return;
@@ -1189,6 +1289,80 @@ export function SettingsView({
                     check
                   </span>
                   <span>Save</span>
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section className="rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-5 md:p-6 shadow-sm flex flex-col gap-4">
+            <header>
+              <h3 className="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">
+                Data Fisik Dasar (Usia, Jenis Kelamin &amp; Tinggi Badan)
+              </h3>
+              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Otomatis ditampilkan pada kartu Clinical Vitals di halaman LAZUMed dan laporan PDF Executive Summary MCU.
+                {hasUnsyncedTdeePhysical && ' Terisi otomatis dari kalkulator TDEE LAZUEat — klik Simpan untuk menyinkronkan ke cloud.'}
+              </p>
+            </header>
+            <form
+              onSubmit={(e) => void handleSavePhysicalProfile(e)}
+              className={`grid ${
+                isMobilePreview ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-12'
+              } gap-3 items-end`}
+            >
+              <label className={`${isMobilePreview ? '' : 'md:col-span-3'} flex flex-col gap-1`}>
+                <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Usia (tahun)
+                </span>
+                <input
+                  type="number"
+                  min={1}
+                  max={120}
+                  required
+                  value={profileAge}
+                  onChange={(e) => setProfileAge(e.target.value)}
+                  placeholder="mis. 30"
+                  className={`${inputCls} tabular-nums`}
+                />
+              </label>
+              <label className={`${isMobilePreview ? '' : 'md:col-span-4'} flex flex-col gap-1`}>
+                <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Jenis Kelamin
+                </span>
+                <select
+                  value={profileGender}
+                  onChange={(e) => setProfileGender(e.target.value as BiologicalSex)}
+                  className={inputCls}
+                >
+                  <option value="Laki-laki">Laki-laki</option>
+                  <option value="Perempuan">Perempuan</option>
+                </select>
+              </label>
+              <label className={`${isMobilePreview ? '' : 'md:col-span-3'} flex flex-col gap-1`}>
+                <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Tinggi Badan (cm)
+                </span>
+                <input
+                  type="number"
+                  min={50}
+                  max={250}
+                  step="0.1"
+                  required
+                  value={profileHeightCm}
+                  onChange={(e) => setProfileHeightCm(e.target.value)}
+                  placeholder="mis. 175"
+                  className={`${inputCls} tabular-nums`}
+                />
+              </label>
+              <div className={`${isMobilePreview ? '' : 'md:col-span-2'}`}>
+                <button
+                  type="submit"
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-colors"
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    check
+                  </span>
+                  <span>Simpan</span>
                 </button>
               </div>
             </form>
@@ -2195,9 +2369,20 @@ export function SettingsView({
                 <div className="flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={async () => {
                       setCalorieTarget(String(activePreset.kcal));
-                      void updateDietSettings({
+                      const ageNum = Number(tdeePrefs.age);
+                      const heightNum = Number(tdeePrefs.height);
+                      const mappedGender: BiologicalSex =
+                        tdeePrefs.gender === 'female' ? 'Perempuan' : 'Laki-laki';
+                      setProfileGender(mappedGender);
+                      if (Number.isFinite(ageNum) && ageNum >= 1 && ageNum <= 120) {
+                        setProfileAge(String(Math.round(ageNum)));
+                      }
+                      if (Number.isFinite(heightNum) && heightNum >= 50 && heightNum <= 250) {
+                        setProfileHeightCm(String(heightNum));
+                      }
+                      await updateDietSettings({
                         calories: Number.isFinite(Number(calories))
                           ? Number(calories)
                           : hub.calories,
@@ -2213,6 +2398,14 @@ export function SettingsView({
                           ? Number(waterLiters)
                           : hub.waterLiters,
                       });
+                      await updatePhysicalProfile({
+                        age: Number.isFinite(ageNum) && ageNum >= 1 && ageNum <= 120 ? ageNum : undefined,
+                        gender: mappedGender,
+                        heightCm:
+                          Number.isFinite(heightNum) && heightNum >= 50 && heightNum <= 250
+                            ? heightNum
+                            : undefined,
+                      });
                     }}
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-light-primary text-light-primary dark:text-dark-primary font-label text-label-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors"
                   >
@@ -2223,7 +2416,7 @@ export function SettingsView({
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={async () => {
                       setCalories(String(activePreset.kcal));
                       setCalorieTarget(String(activePreset.kcal));
                       setProtein(String(activePreset.macros.pro));
@@ -2232,7 +2425,18 @@ export function SettingsView({
                       setTdeeSyncedLabel(
                         `${activePreset.label} · ${activePreset.kcal.toLocaleString('en-US')} kcal`
                       );
-                      void updateDietSettings({
+                      const ageNum = Number(tdeePrefs.age);
+                      const heightNum = Number(tdeePrefs.height);
+                      const mappedGender: BiologicalSex =
+                        tdeePrefs.gender === 'female' ? 'Perempuan' : 'Laki-laki';
+                      setProfileGender(mappedGender);
+                      if (Number.isFinite(ageNum) && ageNum >= 1 && ageNum <= 120) {
+                        setProfileAge(String(Math.round(ageNum)));
+                      }
+                      if (Number.isFinite(heightNum) && heightNum >= 50 && heightNum <= 250) {
+                        setProfileHeightCm(String(heightNum));
+                      }
+                      await updateDietSettings({
                         calories: activePreset.kcal,
                         calorieTarget: activePreset.kcal,
                         protein: activePreset.macros.pro,
@@ -2245,6 +2449,14 @@ export function SettingsView({
                         waterLiters: Number.isFinite(Number(waterLiters))
                           ? Number(waterLiters)
                           : hub.waterLiters,
+                      });
+                      await updatePhysicalProfile({
+                        age: Number.isFinite(ageNum) && ageNum >= 1 && ageNum <= 120 ? ageNum : undefined,
+                        gender: mappedGender,
+                        heightCm:
+                          Number.isFinite(heightNum) && heightNum >= 50 && heightNum <= 250
+                            ? heightNum
+                            : undefined,
                       });
                     }}
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-colors"
@@ -2287,6 +2499,93 @@ export function SettingsView({
 
         return (
         <div className="flex flex-col gap-5">
+          {/* Physical Profile synced with LAZUMed Clinical Vitals */}
+          <section className="rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-5 md:p-6 shadow-sm flex flex-col gap-4">
+            <header className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 className="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">
+                  Profil Klinis Dasar (Usia, Jenis Kelamin &amp; Tinggi Badan)
+                </h3>
+                <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Data ini ditampilkan langsung di kartu Clinical Vitals pada halaman LAZUMed dan digunakan pada laporan PDF Executive Summary MCU (termasuk perhitungan BMI otomatis).
+                  {hasUnsyncedTdeePhysical && ' Terisi otomatis dari kalkulator TDEE LAZUEat — klik Simpan untuk menyinkronkan ke cloud.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveModule('med')}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container text-light-primary dark:text-dark-primary font-label text-label-sm hover:bg-light-primary hover:text-light-on-primary transition-colors"
+              >
+                <span>Buka LAZUMed</span>
+                <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                  north_east
+                </span>
+              </button>
+            </header>
+            <form
+              onSubmit={(e) => void handleSavePhysicalProfile(e)}
+              className={`grid ${
+                isMobilePreview ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-12'
+              } gap-3 items-end`}
+            >
+              <label className={`${isMobilePreview ? '' : 'md:col-span-3'} flex flex-col gap-1`}>
+                <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Usia (tahun)
+                </span>
+                <input
+                  type="number"
+                  min={1}
+                  max={120}
+                  required
+                  value={profileAge}
+                  onChange={(e) => setProfileAge(e.target.value)}
+                  placeholder="mis. 30"
+                  className={`${inputCls} tabular-nums`}
+                />
+              </label>
+              <label className={`${isMobilePreview ? '' : 'md:col-span-4'} flex flex-col gap-1`}>
+                <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Jenis Kelamin
+                </span>
+                <select
+                  value={profileGender}
+                  onChange={(e) => setProfileGender(e.target.value as BiologicalSex)}
+                  className={inputCls}
+                >
+                  <option value="Laki-laki">Laki-laki</option>
+                  <option value="Perempuan">Perempuan</option>
+                </select>
+              </label>
+              <label className={`${isMobilePreview ? '' : 'md:col-span-3'} flex flex-col gap-1`}>
+                <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Tinggi Badan (cm)
+                </span>
+                <input
+                  type="number"
+                  min={50}
+                  max={250}
+                  step="0.1"
+                  required
+                  value={profileHeightCm}
+                  onChange={(e) => setProfileHeightCm(e.target.value)}
+                  placeholder="mis. 175"
+                  className={`${inputCls} tabular-nums`}
+                />
+              </label>
+              <div className={`${isMobilePreview ? '' : 'md:col-span-2'}`}>
+                <button
+                  type="submit"
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-colors"
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    check
+                  </span>
+                  <span>Simpan</span>
+                </button>
+              </div>
+            </form>
+          </section>
+
           <section className="rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/60 dark:border-dark-outline-variant/60 p-5 md:p-6 shadow-sm flex flex-col gap-4">
             <header className="flex flex-wrap items-start justify-between gap-3">
               <div>

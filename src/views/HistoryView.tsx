@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLazu } from '../context/LazuContext';
 import { formatAutoTimestamp, getLocalDateKey } from '../data/defaults';
 import type { ActivityHistoryEntry, ActivityModule, ModuleId } from '../types/lazuverse';
@@ -63,13 +63,18 @@ function formatGroupDate(dateKey: string, todayKey: string): string {
 }
 
 export function HistoryHero() {
-  const { activityHistory, isMobilePreview } = useLazu();
+  const { activityHistory, isMobilePreview, todayDateKey } = useLazu();
   const [liveClock, setLiveClock] = useState(() => new Date());
 
   useEffect(() => {
     const timer = window.setInterval(() => setLiveClock(new Date()), 1000);
     return () => window.clearInterval(timer);
   }, []);
+
+  const currentYear = Number(todayDateKey.slice(0, 4)) || liveClock.getFullYear();
+  const currentYearCount = activityHistory.filter((e) =>
+    e.dateKey.startsWith(`${currentYear}-`)
+  ).length;
 
   return (
     <section
@@ -92,7 +97,7 @@ export function HistoryHero() {
             isMobilePreview ? 'text-body-sm' : 'text-body-sm md:text-body-lg'
           } text-light-on-primary-container text-pretty`}
         >
-          Semua input dari LAZUFit, LAZUEat, LAZUMed, dan LAZUMind tercatat otomatis dengan timestamp realtime.
+          Riwayat tahun berjalan ({currentYear}) dan arsip tahun sebelumnya tercatat otomatis secara realtime.
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2.5">
@@ -109,7 +114,7 @@ export function HistoryHero() {
             history
           </span>
           <span className="font-label text-label-md tabular-nums whitespace-nowrap">
-            {activityHistory.length} Aktivitas
+            {currentYear}: {currentYearCount} Aktivitas
           </span>
         </div>
       </div>
@@ -125,14 +130,47 @@ export function HistoryView() {
     setActiveModule,
     hub,
     isMobilePreview,
+    todayDateKey,
   } = useLazu();
 
+  const todayKey = todayDateKey;
+  const currentYear = Number(todayKey.slice(0, 4)) || new Date().getFullYear();
+
   const [moduleFilter, setModuleFilter] = useState<'ALL' | ActivityModule>('ALL');
+  const [yearFilter, setYearFilter] = useState<'ALL' | number>(currentYear);
   const [dateFilter, setDateFilter] = useState<string>('');
   const [searchText, setSearchText] = useState('');
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+  const prevCurrentYearRef = useRef<number>(currentYear);
 
-  const todayKey = getLocalDateKey();
+  // Automatically follow the new running year in real time when Jan 1 arrives
+  useEffect(() => {
+    if (prevCurrentYearRef.current !== currentYear) {
+      prevCurrentYearRef.current = currentYear;
+      setYearFilter(currentYear);
+    }
+  }, [currentYear]);
+
+  const { availableYears, yearCounts } = useMemo(() => {
+    const counts = new Map<number, number>();
+    counts.set(currentYear, 0);
+    for (const entry of activityHistory) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(entry.dateKey)) {
+        const yr = Number(entry.dateKey.slice(0, 4));
+        if (yr >= 2000 && yr <= 2100) {
+          counts.set(yr, (counts.get(yr) ?? 0) + 1);
+        }
+      }
+    }
+    const years = Array.from(counts.keys()).sort((a, b) => b - a);
+    return { availableYears: years, yearCounts: counts };
+  }, [activityHistory, currentYear]);
+
+  const yearScopedEntries = useMemo(() => {
+    if (yearFilter === 'ALL') return activityHistory;
+    const prefix = `${yearFilter}-`;
+    return activityHistory.filter((entry) => entry.dateKey.startsWith(prefix));
+  }, [activityHistory, yearFilter]);
 
   const moduleCounts = useMemo(() => {
     const counts: Record<ActivityModule, number> = {
@@ -142,7 +180,7 @@ export function HistoryView() {
       LAZUMind: 0,
     };
     const latest: Partial<Record<ActivityModule, string>> = {};
-    for (const entry of activityHistory) {
+    for (const entry of yearScopedEntries) {
       if (entry.module in counts) {
         counts[entry.module] += 1;
         if (!latest[entry.module]) {
@@ -151,11 +189,11 @@ export function HistoryView() {
       }
     }
     return { counts, latest };
-  }, [activityHistory]);
+  }, [yearScopedEntries]);
 
   const filteredEntries = useMemo(() => {
     const q = searchText.trim().toLowerCase();
-    return activityHistory
+    return yearScopedEntries
       .filter((entry) => {
         if (moduleFilter !== 'ALL' && entry.module !== moduleFilter) return false;
         if (dateFilter && entry.dateKey !== dateFilter) return false;
@@ -166,7 +204,7 @@ export function HistoryView() {
         return true;
       })
       .sort((a, b) => b.timestampMs - a.timestampMs);
-  }, [activityHistory, dateFilter, moduleFilter, searchText]);
+  }, [dateFilter, moduleFilter, searchText, yearScopedEntries]);
 
   const groupedEntries = useMemo(() => {
     const map = new Map<string, ActivityHistoryEntry[]>();
@@ -257,7 +295,7 @@ export function HistoryView() {
                   : 'bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container'
               }`}
             >
-              Semua ({activityHistory.length})
+              Semua ({yearScopedEntries.length})
             </button>
             {(['LAZUFit', 'LAZUEat', 'LAZUMed', 'LAZUMind'] as ActivityModule[]).map((mod) => (
               <button
@@ -316,6 +354,53 @@ export function HistoryView() {
           )}
         </div>
 
+        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+          <span className="inline-flex items-center gap-1 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mr-1">
+            <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+              calendar_month
+            </span>
+            <span>Tahun:</span>
+          </span>
+          {availableYears.map((yr) => {
+            const count = yearCounts.get(yr) ?? 0;
+            const active = yearFilter === yr;
+            return (
+              <button
+                key={yr}
+                type="button"
+                onClick={() => {
+                  setYearFilter(yr);
+                  if (dateFilter && !dateFilter.startsWith(`${yr}-`)) {
+                    setDateFilter('');
+                  }
+                }}
+                aria-pressed={active}
+                className={`px-3 py-1 rounded-full font-label text-label-sm tabular-nums transition-colors ${
+                  active
+                    ? 'bg-light-primary text-light-on-primary shadow-sm'
+                    : 'bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container'
+                }`}
+              >
+                {yr === currentYear ? `${yr} · Tahun Ini` : yr} ({count})
+              </button>
+            );
+          })}
+          {availableYears.length > 1 && (
+            <button
+              type="button"
+              onClick={() => setYearFilter('ALL')}
+              aria-pressed={yearFilter === 'ALL'}
+              className={`px-3 py-1 rounded-full font-label text-label-sm tabular-nums transition-colors ${
+                yearFilter === 'ALL'
+                  ? 'bg-light-primary text-light-on-primary shadow-sm'
+                  : 'bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container'
+              }`}
+            >
+              Semua Tahun ({activityHistory.length})
+            </button>
+          )}
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
           <div className="md:col-span-6 relative">
             <span
@@ -338,7 +423,16 @@ export function HistoryView() {
             <input
               type="date"
               value={dateFilter}
-              onChange={(e) => setDateFilter(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                setDateFilter(next);
+                if (next && /^\d{4}-\d{2}-\d{2}$/.test(next)) {
+                  const yr = Number(next.slice(0, 4));
+                  if (yr >= 2000 && yr <= 2100) {
+                    setYearFilter(yr);
+                  }
+                }
+              }}
               aria-label="Filter tanggal"
               className="w-full px-3 py-2 rounded-[12px] border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-body text-body-sm tabular-nums focus:border-light-primary focus:outline-none"
             />
@@ -347,7 +441,14 @@ export function HistoryView() {
           <div className="md:col-span-2 flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setDateFilter((prev) => (prev === todayKey ? '' : todayKey))}
+              onClick={() => {
+                if (dateFilter === todayKey) {
+                  setDateFilter('');
+                } else {
+                  setYearFilter(currentYear);
+                  setDateFilter(todayKey);
+                }
+              }}
               className={`w-full px-3 py-2 rounded-[12px] font-label text-label-sm border transition-colors ${
                 dateFilter === todayKey
                   ? 'bg-light-primary text-light-on-primary border-light-primary'

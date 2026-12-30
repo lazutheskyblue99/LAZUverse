@@ -43,6 +43,7 @@ export const hubProfiles = pgTable('hub_profiles', {
   dietPlanLabel: text('diet_plan_label').notNull().default('Daily Target'),
   waterLiters: doublePrecision('water_liters').notNull().default(0),
   hydrationDate: text('hydration_date'),
+  nutritionDate: text('nutrition_date'),
   bp: text('bp').notNull().default('-'),
   hr: text('hr').notNull().default('-'),
   spo2: text('spo2').notNull().default('-'),
@@ -50,6 +51,12 @@ export const hubProfiles = pgTable('hub_profiles', {
   glucose: text('glucose').notNull().default('-'),
   hba1c: text('hba1c').notNull().default('-'),
   chol: text('chol').notNull().default('-'),
+  age: integer('age'),
+  gender: text('gender'),
+  heightCm: doublePrecision('height_cm'),
+  weightKg: doublePrecision('weight_kg'),
+  waistCm: doublePrecision('waist_cm'),
+  routineDate: text('routine_date'),
   activeMood: text('active_mood').notNull().default('Good'),
   energyLevel: integer('energy_level').notNull().default(5),
   activeBurnBase: integer('active_burn_base').notNull().default(0),
@@ -70,6 +77,7 @@ export const workouts = pgTable(
     calories: integer('calories').notNull(),
     minutes: integer('minutes').notNull(),
     status: text('status').notNull(),
+    workoutDate: text('workout_date'),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
   },
@@ -110,6 +118,15 @@ export const medicalRecords = pgTable(
     status: text('status').notNull(),
     icon: text('icon').notNull(),
     badgeLabel: text('badge_label').notNull(),
+    recordDate: text('record_date'),
+    resultValue: doublePrecision('result_value'),
+    standardValue: doublePrecision('standard_value'),
+    unit: text('unit'),
+    weightKg: doublePrecision('weight_kg'),
+    waistCm: doublePrecision('waist_cm'),
+    bloodPressure: text('blood_pressure'),
+    complaint: text('complaint'),
+    diagnosis: text('diagnosis'),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
   },
@@ -192,6 +209,25 @@ export const activityHistory = pgTable(
   (table) => [uniqueIndex('activity_history_user_ext_idx').on(table.userId, table.externalId)]
 );
 
+export const dietLogs = pgTable(
+  'diet_logs',
+  {
+    id: serial('id').primaryKey(),
+    userId: integer('user_id')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    dateKey: text('date_key').notNull(),
+    calories: integer('calories').notNull().default(0),
+    protein: integer('protein').notNull().default(0),
+    carbs: integer('carbs').notNull().default(0),
+    fats: integer('fats').notNull().default(0),
+    waterLiters: doublePrecision('water_liters').notNull().default(0),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => [uniqueIndex('diet_logs_user_date_idx').on(table.userId, table.dateKey)]
+);
+
 export const usersRelations = relations(users, ({ one, many }) => ({
   hubProfile: one(hubProfiles, {
     fields: [users.id],
@@ -204,6 +240,7 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   cvItems: many(cvItems),
   targets: many(targets),
   activityHistory: many(activityHistory),
+  dietLogs: many(dietLogs),
 }));
 
 export const hubProfilesRelations = relations(hubProfiles, ({ one }) => ({
@@ -236,4 +273,8 @@ export const targetsRelations = relations(targets, ({ one }) => ({
 
 export const activityHistoryRelations = relations(activityHistory, ({ one }) => ({
   user: one(users, { fields: [activityHistory.userId], references: [users.id] }),
+}));
+
+export const dietLogsRelations = relations(dietLogs, ({ one }) => ({
+  user: one(users, { fields: [dietLogs.userId], references: [users.id] }),
 }));

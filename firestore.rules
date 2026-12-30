@@ -50,9 +50,9 @@ service cloud.firestore {
         'ownerId', 'displayName', 'roleTitle', 'cvVersion', 'cvReadiness',
         'experienceYears', 'caseStudiesLabel', 'calories', 'calorieTarget',
         'protein', 'carbs', 'fats', 'proteinTarget', 'carbsTarget', 'fatsTarget',
-        'dietPlanLabel', 'waterLiters', 'hydrationDate', 'bp', 'hr', 'spo2', 'bmi',
-        'glucose', 'hba1c', 'chol', 'activeMood', 'energyLevel',
-        'activeBurnBase', 'activeMinutesBase', 'createdAt', 'updatedAt'
+        'dietPlanLabel', 'waterLiters', 'hydrationDate', 'nutritionDate', 'bp', 'hr', 'spo2', 'bmi',
+        'glucose', 'hba1c', 'chol', 'age', 'gender', 'heightCm', 'weightKg', 'waistCm', 'routineDate',
+        'activeMood', 'energyLevel', 'activeBurnBase', 'activeMinutesBase', 'createdAt', 'updatedAt'
       ]) &&
       isValidId(data.ownerId) &&
       data.ownerId == userId &&
@@ -74,6 +74,7 @@ service cloud.firestore {
       (!('dietPlanLabel' in data) || isNonEmptyString(data.dietPlanLabel, 40)) &&
       data.waterLiters is number && data.waterLiters >= 0 && data.waterLiters <= 20 &&
       (!('hydrationDate' in data) || (data.hydrationDate is string && data.hydrationDate.size() == 10 && data.hydrationDate.matches('^\\d{4}-\\d{2}-\\d{2}$'))) &&
+      (!('nutritionDate' in data) || (data.nutritionDate is string && data.nutritionDate.size() == 10 && data.nutritionDate.matches('^\\d{4}-\\d{2}-\\d{2}$'))) &&
       isNonEmptyString(data.bp, 24) &&
       isNonEmptyString(data.hr, 24) &&
       isNonEmptyString(data.spo2, 16) &&
@@ -81,6 +82,12 @@ service cloud.firestore {
       isNonEmptyString(data.glucose, 24) &&
       isNonEmptyString(data.hba1c, 16) &&
       isNonEmptyString(data.chol, 24) &&
+      (!('age' in data) || (data.age is number && data.age >= 1 && data.age <= 120)) &&
+      (!('gender' in data) || data.gender in ['Laki-laki', 'Perempuan']) &&
+      (!('heightCm' in data) || (data.heightCm is number && data.heightCm >= 50 && data.heightCm <= 250)) &&
+      (!('weightKg' in data) || (data.weightKg is number && data.weightKg >= 10 && data.weightKg <= 300)) &&
+      (!('waistCm' in data) || (data.waistCm is number && data.waistCm >= 30 && data.waistCm <= 250)) &&
+      (!('routineDate' in data) || (data.routineDate is string && data.routineDate.size() == 10 && data.routineDate.matches('^\\d{4}-\\d{2}-\\d{2}$'))) &&
       data.activeMood in [
         'Excellent', 'Good', 'Neutral', 'Sad', 'Anxious', 'Angry', 'Excited', 'Tired', 'Stressed',
         'Calm', 'Energized', 'Focused', 'Grateful'
@@ -96,7 +103,7 @@ service cloud.firestore {
       return data.keys().hasAll([
         'ownerId', 'name', 'details', 'calories', 'minutes', 'status', 'createdAt', 'updatedAt'
       ]) && data.keys().hasOnly([
-        'ownerId', 'name', 'details', 'calories', 'minutes', 'status', 'createdAt', 'updatedAt'
+        'ownerId', 'name', 'details', 'calories', 'minutes', 'status', 'workoutDate', 'createdAt', 'updatedAt'
       ]) &&
       isValidId(data.ownerId) &&
       data.ownerId == userId &&
@@ -106,6 +113,7 @@ service cloud.firestore {
       data.calories is number && data.calories >= 0 && data.calories <= 5000 &&
       data.minutes is number && data.minutes >= 1 && data.minutes <= 600 &&
       data.status in ['Completed', 'Up Next', 'Pending'] &&
+      (!('workoutDate' in data) || (data.workoutDate is string && data.workoutDate.size() == 10 && data.workoutDate.matches('^\\d{4}-\\d{2}-\\d{2}$'))) &&
       data.createdAt is timestamp &&
       data.updatedAt is timestamp;
     }
@@ -133,17 +141,28 @@ service cloud.firestore {
       return data.keys().hasAll([
         'ownerId', 'category', 'title', 'details', 'status', 'icon', 'badgeLabel', 'createdAt', 'updatedAt'
       ]) && data.keys().hasOnly([
-        'ownerId', 'category', 'title', 'details', 'status', 'icon', 'badgeLabel', 'createdAt', 'updatedAt'
+        'ownerId', 'category', 'title', 'details', 'status', 'icon', 'badgeLabel',
+        'recordDate', 'resultValue', 'standardValue', 'unit', 'weightKg', 'waistCm',
+        'bloodPressure', 'complaint', 'diagnosis', 'createdAt', 'updatedAt'
       ]) &&
       isValidId(data.ownerId) &&
       data.ownerId == userId &&
       data.ownerId == request.auth.uid &&
-      data.category in ['biomarker', 'history'] &&
+      data.category in ['biomarker', 'history', 'routine', 'mcu', 'illness'] &&
       isNonEmptyString(data.title, 120) &&
-      isNonEmptyString(data.details, 160) &&
-      data.status in ['Normal', 'Borderline', 'Verified', 'Done', 'Active'] &&
+      isNonEmptyString(data.details, 240) &&
+      data.status in ['Normal', 'Abnormal', 'Borderline', 'Verified', 'Done', 'Active', 'Rawat Jalan', 'Rawat Inap'] &&
       isNonEmptyString(data.icon, 40) &&
       isNonEmptyString(data.badgeLabel, 32) &&
+      (!('recordDate' in data) || (data.recordDate is string && data.recordDate.size() == 10 && data.recordDate.matches('^\\d{4}-\\d{2}-\\d{2}$'))) &&
+      (!('resultValue' in data) || (data.resultValue is number && data.resultValue >= 0 && data.resultValue <= 100000)) &&
+      (!('standardValue' in data) || (data.standardValue is number && data.standardValue >= 0 && data.standardValue <= 100000)) &&
+      (!('unit' in data) || (data.unit is string && data.unit.size() <= 24)) &&
+      (!('weightKg' in data) || (data.weightKg is number && data.weightKg >= 10 && data.weightKg <= 300)) &&
+      (!('waistCm' in data) || (data.waistCm is number && data.waistCm >= 30 && data.waistCm <= 250)) &&
+      (!('bloodPressure' in data) || (data.bloodPressure is string && data.bloodPressure.size() <= 24)) &&
+      (!('complaint' in data) || (data.complaint is string && data.complaint.size() <= 200)) &&
+      (!('diagnosis' in data) || (data.diagnosis is string && data.diagnosis.size() <= 200)) &&
       data.createdAt is timestamp &&
       data.updatedAt is timestamp;
     }
@@ -226,6 +245,59 @@ service cloud.firestore {
       data.updatedAt is timestamp;
     }
 
+    function isValidDateKey(id) {
+      return isValidId(id) && id.size() == 10 && id.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidDietLog(data, userId, dateKey) {
+      return data.keys().hasAll([
+        'ownerId', 'dateKey', 'calories', 'protein', 'carbs', 'fats',
+        'waterLiters', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'dateKey', 'calories', 'protein', 'carbs', 'fats',
+        'waterLiters', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.ownerId) &&
+      data.ownerId == userId &&
+      data.ownerId == request.auth.uid &&
+      isValidDateKey(data.dateKey) &&
+      data.dateKey == dateKey &&
+      data.calories is number && data.calories >= 0 && data.calories <= 10000 &&
+      data.protein is number && data.protein >= 0 && data.protein <= 1000 &&
+      data.carbs is number && data.carbs >= 0 && data.carbs <= 2000 &&
+      data.fats is number && data.fats >= 0 && data.fats <= 1000 &&
+      data.waterLiters is number && data.waterLiters >= 0 && data.waterLiters <= 20 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidFoodLog(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'dateKey', 'name', 'portion', 'calories', 'protein',
+        'carbs', 'fats', 'confidence', 'sourceNote', 'loggedAtMs',
+        'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'dateKey', 'name', 'portion', 'calories', 'protein',
+        'carbs', 'fats', 'confidence', 'sourceNote', 'loggedAtMs',
+        'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.ownerId) &&
+      data.ownerId == userId &&
+      data.ownerId == request.auth.uid &&
+      data.dateKey is string && data.dateKey.size() == 10 && data.dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+      isNonEmptyString(data.name, 120) &&
+      isNonEmptyString(data.portion, 80) &&
+      data.calories is number && data.calories >= 0 && data.calories <= 5000 &&
+      data.protein is number && data.protein >= 0 && data.protein <= 500 &&
+      data.carbs is number && data.carbs >= 0 && data.carbs <= 1000 &&
+      data.fats is number && data.fats >= 0 && data.fats <= 500 &&
+      data.confidence in ['tinggi', 'sedang', 'perkiraan'] &&
+      data.sourceNote is string && data.sourceNote.size() <= 120 &&
+      data.loggedAtMs is number && data.loggedAtMs > 0 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
     match /users/{userId}/hub/{hubId} {
       allow get: if isOwner(userId) && isValidId(hubId);
       allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
@@ -238,35 +310,16 @@ service cloud.firestore {
         incoming().ownerId == existing().ownerId &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
-        (
-          incoming().diff(existing()).affectedKeys().hasOnly([
-            'displayName', 'roleTitle', 'updatedAt'
-          ]) ||
-          incoming().diff(existing()).affectedKeys().hasOnly([
-            'calories', 'calorieTarget', 'protein', 'carbs', 'fats',
-            'proteinTarget', 'carbsTarget', 'fatsTarget', 'dietPlanLabel',
-            'waterLiters', 'hydrationDate', 'updatedAt'
-          ]) ||
-          incoming().diff(existing()).affectedKeys().hasOnly([
-            'waterLiters', 'hydrationDate', 'updatedAt'
-          ]) ||
-          incoming().diff(existing()).affectedKeys().hasOnly([
-            'bp', 'hr', 'spo2', 'bmi', 'glucose', 'hba1c', 'chol', 'updatedAt'
-          ]) ||
-          incoming().diff(existing()).affectedKeys().hasOnly([
-            'activeMood', 'energyLevel', 'updatedAt'
-          ]) ||
-          incoming().diff(existing()).affectedKeys().hasOnly([
-            'cvReadiness', 'cvVersion', 'updatedAt'
-          ]) ||
-          incoming().diff(existing()).affectedKeys().hasOnly([
-            'displayName', 'roleTitle', 'cvVersion', 'cvReadiness',
-            'experienceYears', 'caseStudiesLabel', 'updatedAt'
-          ]) ||
-          incoming().diff(existing()).affectedKeys().hasOnly([
-            'activeBurnBase', 'activeMinutesBase', 'updatedAt'
-          ])
-        );
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'roleTitle', 'cvVersion', 'cvReadiness',
+          'experienceYears', 'caseStudiesLabel', 'calories', 'calorieTarget',
+          'protein', 'carbs', 'fats', 'proteinTarget', 'carbsTarget', 'fatsTarget',
+          'dietPlanLabel', 'waterLiters', 'hydrationDate', 'nutritionDate',
+          'bp', 'hr', 'spo2', 'bmi', 'glucose', 'hba1c', 'chol',
+          'age', 'gender', 'heightCm', 'weightKg', 'waistCm', 'routineDate',
+          'activeMood', 'energyLevel', 'activeBurnBase', 'activeMinutesBase',
+          'updatedAt'
+        ]);
       allow delete: if isVerifiedOwner(userId) && isValidId(hubId) && existing().ownerId == request.auth.uid;
     }
 
@@ -283,7 +336,7 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
         incoming().diff(existing()).affectedKeys().hasOnly([
-          'name', 'status', 'details', 'calories', 'minutes', 'updatedAt'
+          'name', 'status', 'details', 'calories', 'minutes', 'workoutDate', 'updatedAt'
         ]);
       allow delete: if isVerifiedOwner(userId) && isValidId(workoutId) && existing().ownerId == request.auth.uid;
     }
@@ -319,7 +372,9 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
         incoming().diff(existing()).affectedKeys().hasOnly([
-          'title', 'details', 'status', 'badgeLabel', 'updatedAt'
+          'title', 'details', 'status', 'badgeLabel', 'recordDate', 'resultValue',
+          'standardValue', 'unit', 'weightKg', 'waistCm', 'bloodPressure',
+          'complaint', 'diagnosis', 'updatedAt'
         ]);
       allow delete: if isVerifiedOwner(userId) && isValidId(recordId) && existing().ownerId == request.auth.uid;
     }
@@ -387,6 +442,44 @@ service cloud.firestore {
         incoming().updatedAt == request.time;
       allow update: if false;
       allow delete: if isVerifiedOwner(userId) && isValidId(activityId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /users/{userId}/dietLogs/{dateKey} {
+      allow get: if isOwner(userId) && isValidDateKey(dateKey);
+      allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId) && isValidDateKey(dateKey) &&
+        isValidDietLog(incoming(), userId, dateKey) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId) && isValidDateKey(dateKey) &&
+        isValidDietLog(incoming(), userId, dateKey) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().dateKey == existing().dateKey &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'calories', 'protein', 'carbs', 'fats', 'waterLiters', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedOwner(userId) && isValidDateKey(dateKey) && existing().ownerId == request.auth.uid;
+    }
+
+    match /users/{userId}/foodLogs/{foodLogId} {
+      allow get: if isOwner(userId) && isValidId(foodLogId);
+      allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId) && isValidId(foodLogId) &&
+        isValidFoodLog(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId) && isValidId(foodLogId) &&
+        isValidFoodLog(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'dateKey', 'name', 'portion', 'calories', 'protein', 'carbs', 'fats',
+          'confidence', 'sourceNote', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedOwner(userId) && isValidId(foodLogId) && existing().ownerId == request.auth.uid;
     }
   }
 }

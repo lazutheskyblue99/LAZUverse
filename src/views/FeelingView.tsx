@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLazu } from '../context/LazuContext';
 import {
   formatAutoTimestamp,
@@ -21,6 +21,20 @@ function extractEntryTimestampMs(entry: ReflectionEntry, fallbackIdx: number): n
     return parsed;
   }
   return fallbackIdx;
+}
+
+function extractEntryYear(entry: ReflectionEntry, fallbackYear: number): number {
+  const ts = extractEntryTimestampMs(entry, 0);
+  if (ts > 1_000_000_000_000) {
+    const yr = new Date(ts).getFullYear();
+    if (yr >= 2000 && yr <= 2100) return yr;
+  }
+  const match = /\b(20\d{2})\b/.exec(entry.dateLabel);
+  if (match) {
+    const yr = Number(match[1]);
+    if (yr >= 2000 && yr <= 2100) return yr;
+  }
+  return fallbackYear;
 }
 
 function formatShortChartAxis(dateLabel: string): string {
@@ -106,6 +120,7 @@ export function FeelingView({
     user,
     hub,
     reflections,
+    todayDateKey,
     updateMoodAndEnergy,
     addReflection,
     updateReflection,
@@ -118,6 +133,17 @@ export function FeelingView({
     const timer = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(timer);
   }, []);
+
+  const currentYear = Number(todayDateKey.slice(0, 4)) || now.getFullYear();
+  const [selectedYear, setSelectedYear] = useState<'ALL' | number>(currentYear);
+  const prevCurrentYearRef = useRef<number>(currentYear);
+
+  useEffect(() => {
+    if (prevCurrentYearRef.current !== currentYear) {
+      prevCurrentYearRef.current = currentYear;
+      setSelectedYear(currentYear);
+    }
+  }, [currentYear]);
 
   // Live check-in + custom note state
   const [selectedMood, setSelectedMood] = useState<MoodType>(hub.activeMood);
@@ -162,12 +188,36 @@ export function FeelingView({
     });
   }, [reflections]);
 
+  const { availableYears, yearCounts } = useMemo(() => {
+    const counts: Record<number, number> = { [currentYear]: 0 };
+    sortedNewestFirst.forEach((entry) => {
+      const yr = extractEntryYear(entry, currentYear);
+      counts[yr] = (counts[yr] || 0) + 1;
+    });
+    const years = Object.keys(counts)
+      .map(Number)
+      .sort((a, b) => b - a);
+    return { availableYears: years, yearCounts: counts };
+  }, [currentYear, sortedNewestFirst]);
+
+  const yearScopedEntries = useMemo(() => {
+    if (selectedYear === 'ALL') return sortedNewestFirst;
+    return sortedNewestFirst.filter((entry) => extractEntryYear(entry, currentYear) === selectedYear);
+  }, [currentYear, selectedYear, sortedNewestFirst]);
+
+  const yearLabel =
+    selectedYear === 'ALL'
+      ? 'Semua Tahun'
+      : selectedYear === currentYear
+        ? `${selectedYear} · Tahun Berjalan`
+        : `Arsip ${selectedYear}`;
+
   const trendEntries = useMemo(() => {
-    const chronological = [...sortedNewestFirst].reverse();
+    const chronological = [...yearScopedEntries].reverse();
     if (rangeFilter === '7') return chronological.slice(-7);
     if (rangeFilter === '14') return chronological.slice(-14);
     return chronological;
-  }, [rangeFilter, sortedNewestFirst]);
+  }, [rangeFilter, yearScopedEntries]);
 
   const dashboardStats = useMemo(() => {
     if (trendEntries.length === 0) {
@@ -227,7 +277,7 @@ export function FeelingView({
 
   const filteredJournal = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return sortedNewestFirst.filter((entry) => {
+    return yearScopedEntries.filter((entry) => {
       if (filterMood !== 'All' && entry.mood !== filterMood) return false;
       if (!q) return true;
       return (
@@ -236,7 +286,7 @@ export function FeelingView({
         entry.dateLabel.toLowerCase().includes(q)
       );
     });
-  }, [filterMood, searchQuery, sortedNewestFirst]);
+  }, [filterMood, searchQuery, yearScopedEntries]);
 
   // SVG chart geometry
   const chartGeom = useMemo(() => {
@@ -542,10 +592,48 @@ export function FeelingView({
                 Mood Trends Dashboard
               </h2>
               <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Real-time valence &amp; energy trajectory across your logged entries
+                {yearLabel} · Real-time valence &amp; energy trajectory across your logged entries
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
+              {availableYears.length > 1 && (
+                <>
+                  <div
+                    role="group"
+                    aria-label="Pilih tahun tren mood"
+                    className="inline-flex items-center gap-0.5 p-0.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/50 dark:border-dark-outline-variant/50"
+                  >
+                    {availableYears.map((yr) => (
+                      <button
+                        key={yr}
+                        type="button"
+                        aria-pressed={selectedYear === yr}
+                        onClick={() => setSelectedYear(yr)}
+                        className={`px-2 py-0.5 rounded-full font-label text-label-sm tabular-nums transition-colors ${
+                          selectedYear === yr
+                            ? 'bg-light-primary text-light-on-primary shadow-sm'
+                            : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface'
+                        }`}
+                      >
+                        {yr}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      aria-pressed={selectedYear === 'ALL'}
+                      onClick={() => setSelectedYear('ALL')}
+                      className={`px-2 py-0.5 rounded-full font-label text-label-sm transition-colors ${
+                        selectedYear === 'ALL'
+                          ? 'bg-light-primary text-light-on-primary shadow-sm'
+                          : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface'
+                      }`}
+                    >
+                      All
+                    </button>
+                  </div>
+                  <span className="w-px h-4 bg-light-outline-variant/60 mx-0.5" aria-hidden="true" />
+                </>
+              )}
               {(['7', '14', 'all'] as const).map((range) => {
                 const active = rangeFilter === range;
                 const label = range === '7' ? '7 Entries' : range === '14' ? '14 Entries' : 'All';
@@ -636,15 +724,27 @@ export function FeelingView({
                 insights
               </span>
               <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-sm">
-                No mood entries logged yet. Submit your first real-time mood check-in to visualize trends over time.
+                {reflections.length > 0 && selectedYear !== 'ALL'
+                  ? `Belum ada catatan mood pada tahun ${selectedYear}. Pilih tahun lain atau lihat semua tahun.`
+                  : 'No mood entries logged yet. Submit your first real-time mood check-in to visualize trends over time.'}
               </p>
-              <button
-                type="button"
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                className="px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm"
-              >
-                Log First Entry
-              </button>
+              {reflections.length > 0 && selectedYear !== 'ALL' ? (
+                <button
+                  type="button"
+                  onClick={() => setSelectedYear('ALL')}
+                  className="px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm"
+                >
+                  Lihat Semua Tahun
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                  className="px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm"
+                >
+                  Log First Entry
+                </button>
+              )}
             </div>
           ) : chartMode === 'trend' ? (
             <div className="flex flex-col gap-3">
@@ -713,8 +813,8 @@ export function FeelingView({
                     <path
                       d={chartGeom.energyPath}
                       fill="none"
-                      stroke="#16A34A"
-                      strokeWidth="2"
+                      stroke="#34D399"
+                      strokeWidth="2.2"
                       strokeDasharray="5 4"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -725,8 +825,8 @@ export function FeelingView({
                     <path
                       d={chartGeom.moodPath}
                       fill="none"
-                      stroke="#2563EB"
-                      strokeWidth="2.5"
+                      stroke="#60A5FA"
+                      strokeWidth="2.6"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     />
@@ -759,7 +859,7 @@ export function FeelingView({
                           cx={pt.x}
                           cy={pt.yEnergy}
                           r={3.5}
-                          fill="#16A34A"
+                          fill="#34D399"
                         />
                         <circle
                           cx={pt.x}
@@ -867,7 +967,7 @@ export function FeelingView({
                 Mood Journal &amp; Custom Notes ({filteredJournal.length})
               </h2>
               <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Every check-in is logged with an automatic timestamp and persisted locally or in cloud sync
+                {yearLabel} · Every check-in is logged with an automatic timestamp and persisted locally or in cloud sync
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
@@ -903,21 +1003,71 @@ export function FeelingView({
             </div>
           </header>
 
+          {/* Year Filter Pills */}
+          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40">
+            <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mr-1">
+              Tahun:
+            </span>
+            <div
+              role="group"
+              aria-label="Filter jurnal mood berdasarkan tahun"
+              className="inline-flex flex-wrap items-center gap-1 p-0.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant/50 dark:border-dark-outline-variant/50"
+            >
+              {availableYears.map((yr) => {
+                const active = selectedYear === yr;
+                return (
+                  <button
+                    key={yr}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSelectedYear(yr)}
+                    className={`px-2.5 py-1 rounded-full font-label text-label-sm tabular-nums transition-colors ${
+                      active
+                        ? 'bg-light-primary text-light-on-primary shadow-sm'
+                        : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
+                    }`}
+                  >
+                    {yr === currentYear ? `${yr} · Tahun Ini` : yr} ({yearCounts[yr] || 0})
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                aria-pressed={selectedYear === 'ALL'}
+                onClick={() => setSelectedYear('ALL')}
+                className={`px-2.5 py-1 rounded-full font-label text-label-sm tabular-nums transition-colors ${
+                  selectedYear === 'ALL'
+                    ? 'bg-light-primary text-light-on-primary shadow-sm'
+                    : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
+                }`}
+              >
+                Semua Tahun ({sortedNewestFirst.length})
+              </button>
+            </div>
+          </div>
+
           {filteredJournal.length === 0 ? (
             <div className="py-8 flex flex-col items-center justify-center gap-2 text-center border-t border-light-outline-variant/40 dark:border-dark-outline-variant/40">
               <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                No journal entries match the current filter.
+                {reflections.length > 0 && selectedYear !== 'ALL' && filterMood === 'All' && !searchQuery
+                  ? `Belum ada jurnal mood pada tahun ${selectedYear}.`
+                  : 'No journal entries match the current filter.'}
               </p>
-              {(filterMood !== 'All' || searchQuery) && (
+              {(filterMood !== 'All' || searchQuery || (selectedYear !== 'ALL' && reflections.length > 0)) && (
                 <button
                   type="button"
                   onClick={() => {
                     setFilterMood('All');
                     setSearchQuery('');
+                    if (selectedYear !== 'ALL' && yearScopedEntries.length === 0) {
+                      setSelectedYear('ALL');
+                    }
                   }}
                   className="px-4 py-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-primary dark:text-dark-primary"
                 >
-                  Clear Filters
+                  {selectedYear !== 'ALL' && yearScopedEntries.length === 0
+                    ? 'Lihat Semua Tahun'
+                    : 'Clear Filters'}
                 </button>
               )}
             </div>

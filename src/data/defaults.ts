@@ -66,6 +66,23 @@ export function getLocalDateKey(date: Date = new Date()): string {
   return `${year}-${month}-${day}`;
 }
 
+export function parseLocalDateKey(dateKey: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateKey);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  const dt = new Date(year, month, day, 12, 0, 0, 0);
+  if (Number.isNaN(dt.getTime())) return null;
+  return dt;
+}
+
+export function formatShortDateFromKey(dateKey: string, locale = 'en-US'): string {
+  const dt = parseLocalDateKey(dateKey);
+  if (!dt) return dateKey;
+  return dt.toLocaleDateString(locale, { month: 'short', day: '2-digit' });
+}
+
 export const DEFAULT_HUB_STATE: HubState = {
   ownerId: 'local-user',
   displayName: '-',
@@ -85,6 +102,7 @@ export const DEFAULT_HUB_STATE: HubState = {
   dietPlanLabel: 'Standard Plan',
   waterLiters: 0,
   hydrationDate: getLocalDateKey(),
+  nutritionDate: getLocalDateKey(),
   bp: '-',
   hr: '-',
   spo2: '-',

@@ -68,24 +68,29 @@ export function ShellHeader({ onOpenSearch, heroContent }: ShellHeaderProps) {
 
   return (
     <div
-      className={`bg-gradient-to-b from-light-primary to-light-primary-container ${
-        isMobilePreview ? 'pb-16' : 'pb-16 md:pb-24'
+      className={`lazu-hero-band ${
+        isMobilePreview ? 'pt-3 pb-16' : 'pt-4 md:pt-5 pb-16 md:pb-24'
       }`}
     >
-      <header
+      <div
         className={`max-w-[1200px] mx-auto ${
-          isMobilePreview ? 'px-4 pt-4 pb-3 gap-2' : 'px-4 md:px-6 lg:px-8 pt-4 md:pt-6 pb-3 md:pb-4 gap-2 lg:gap-3'
-        } flex items-center justify-between`}
+          isMobilePreview ? 'px-3' : 'px-4 md:px-6 lg:px-8'
+        }`}
       >
+        <header
+          className={`lazu-glass-header rounded-[20px] ${
+            isMobilePreview ? 'px-3 py-2.5 gap-2' : 'px-4 md:px-5 py-3 gap-2 lg:gap-4'
+          } flex items-center justify-between`}
+        >
         <button
           type="button"
           onClick={() => setActiveModule('overview')}
-          className="inline-flex items-center gap-2 md:gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-on-primary rounded-xl pr-1 text-left shrink-0"
+          className="inline-flex items-center gap-2 md:gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-xl pr-1 text-left shrink-0"
         >
           <span
             className={`inline-flex items-center justify-center ${
               isMobilePreview ? 'w-9 h-9 p-1' : 'w-9 h-9 md:w-10 md:h-10 p-1'
-            } rounded-xl bg-light-surface-container-lowest text-light-primary shadow-sm overflow-hidden shrink-0`}
+            } rounded-xl bg-white/15 border border-white/25 text-white shadow-sm overflow-hidden shrink-0`}
           >
             {!logoError ? (
               <img
@@ -110,17 +115,17 @@ export function ShellHeader({ onOpenSearch, heroContent }: ShellHeaderProps) {
           <span
             className={`font-headline ${
               isMobilePreview ? 'text-title-md' : 'text-title-md md:text-title-lg'
-            } text-light-on-primary whitespace-nowrap`}
+            } text-white whitespace-nowrap`}
           >
             LAZUverse
           </span>
         </button>
 
-        {/* Desktop Pill Navigation */}
+        {/* Desktop Glass Navigation */}
         {!isMobilePreview && (
           <nav
             aria-label="Primary"
-            className="hidden lg:inline-flex items-center gap-0.5 xl:gap-1 p-1 rounded-full bg-light-primary border border-light-on-primary/20 shadow-sm min-w-0 max-w-full overflow-x-auto no-scrollbar"
+            className="hidden lg:inline-flex items-center gap-0.5 xl:gap-1 p-1 rounded-[14px] bg-white/[0.06] border border-white/15 min-w-0 max-w-full overflow-x-auto no-scrollbar"
           >
             {NAV_TABS.map((tab) => {
               const isActive = activeModule === tab.id;
@@ -130,10 +135,10 @@ export function ShellHeader({ onOpenSearch, heroContent }: ShellHeaderProps) {
                   type="button"
                   onClick={() => setActiveModule(tab.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`inline-flex items-center gap-1 xl:gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-full whitespace-nowrap shrink-0 transition-colors duration-state-change ${
+                  className={`inline-flex items-center gap-1 xl:gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-[10px] whitespace-nowrap shrink-0 transition-all duration-state-change ${
                     isActive
-                      ? 'bg-light-surface-container-lowest text-light-primary shadow-sm'
-                      : 'text-light-on-primary hover:bg-light-primary-container'
+                      ? 'bg-white/20 text-white border border-white/35 shadow-sm'
+                      : 'text-white/80 border border-transparent hover:bg-white/12 hover:text-white'
                   }`}
                 >
                   <span className="material-symbols-outlined text-[16px] xl:text-[17px]" aria-hidden="true">
@@ -155,7 +160,7 @@ export function ShellHeader({ onOpenSearch, heroContent }: ShellHeaderProps) {
             title={isMobilePreview ? 'Switch to web view' : 'Switch to mobile view'}
             className={`hidden md:inline-flex items-center justify-center ${
               isMobilePreview ? 'w-9 h-9' : 'w-9 h-9 xl:w-10 xl:h-10'
-            } rounded-full bg-light-primary border border-light-on-primary/20 text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change`}
+            } rounded-full bg-white/[0.08] border border-white/20 text-white hover:bg-white/20 transition-colors duration-state-change`}
           >
             <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
               {isMobilePreview ? 'desktop_windows' : 'smartphone'}
@@ -168,7 +173,7 @@ export function ShellHeader({ onOpenSearch, heroContent }: ShellHeaderProps) {
             aria-label="Search modules"
             className={`inline-flex items-center justify-center ${
               isMobilePreview ? 'w-9 h-9' : 'w-9 h-9 xl:w-10 xl:h-10'
-            } rounded-full bg-light-primary border border-light-on-primary/20 text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change`}
+            } rounded-full bg-white/[0.08] border border-white/20 text-white hover:bg-white/20 transition-colors duration-state-change`}
           >
             <span
               className={`material-symbols-outlined ${
@@ -193,7 +198,7 @@ export function ShellHeader({ onOpenSearch, heroContent }: ShellHeaderProps) {
               aria-expanded={notifOpen}
               className={`relative inline-flex items-center justify-center ${
                 isMobilePreview ? 'w-9 h-9' : 'w-9 h-9 xl:w-10 xl:h-10'
-              } rounded-full bg-light-primary border border-light-on-primary/20 text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change`}
+              } rounded-full bg-white/[0.08] border border-white/20 text-white hover:bg-white/20 transition-colors duration-state-change`}
             >
               <span
                 className={`material-symbols-outlined ${
@@ -207,13 +212,13 @@ export function ShellHeader({ onOpenSearch, heroContent }: ShellHeaderProps) {
                 <span
                   role="status"
                   aria-label="Unread updates"
-                  className="absolute top-1.5 right-1.5 md:top-2 md:right-2 w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-light-error ring-2 ring-light-primary"
+                  className="absolute top-1.5 right-1.5 md:top-2 md:right-2 w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-light-error ring-2 ring-white/40"
                 />
               )}
             </button>
 
             {notifOpen && (
-              <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] z-40 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-4 shadow-xl flex flex-col gap-3">
+              <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] z-40 rounded-2xl lazu-glass-popover p-4 flex flex-col gap-3">
                 <header className="flex items-center justify-between">
                   <h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
                     Hub Reminders & Alerts
@@ -306,7 +311,7 @@ export function ShellHeader({ onOpenSearch, heroContent }: ShellHeaderProps) {
               <button
                 type="button"
                 onClick={() => void signInWithGoogle()}
-                className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-light-surface-container-lowest text-light-primary font-label text-label-sm shadow-sm hover:bg-light-surface-container-low transition-colors whitespace-nowrap shrink-0"
+                className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 border border-white/30 text-white font-label text-label-sm shadow-sm hover:bg-white/25 transition-colors whitespace-nowrap shrink-0"
               >
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                   login
@@ -338,7 +343,7 @@ export function ShellHeader({ onOpenSearch, heroContent }: ShellHeaderProps) {
             </button>
 
             {accountOpen && (
-              <div className="absolute right-0 mt-2 w-72 z-40 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-4 shadow-xl flex flex-col gap-3">
+              <div className="absolute right-0 mt-2 w-72 z-40 rounded-2xl lazu-glass-popover p-4 flex flex-col gap-3">
                 <div className="flex items-center gap-3 pb-3 border-b border-light-outline-variant/50 dark:border-dark-outline-variant/50">
                   <Avatar
                     src={user?.photoURL}
@@ -357,7 +362,7 @@ export function ShellHeader({ onOpenSearch, heroContent }: ShellHeaderProps) {
 
                 <div className="flex items-center justify-between p-2.5 rounded-[12px] bg-light-surface-container-low dark:bg-dark-surface-container">
                   <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-                    Appearance
+                    Glass Theme
                   </span>
                   <button
                     type="button"
@@ -367,7 +372,7 @@ export function ShellHeader({ onOpenSearch, heroContent }: ShellHeaderProps) {
                     <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
                       {darkMode ? 'light_mode' : 'dark_mode'}
                     </span>
-                    <span>{darkMode ? 'Light' : 'Dark'}</span>
+                    <span>{darkMode ? 'Light Glass' : 'Dark Glass'}</span>
                   </button>
                 </div>
 
@@ -411,13 +416,14 @@ export function ShellHeader({ onOpenSearch, heroContent }: ShellHeaderProps) {
             )}
           </div>
         </div>
-      </header>
+        </header>
+      </div>
 
-      {/* Compact Icon-Only Mobile/Tablet Pill Navigation */}
-      <div className={`${isMobilePreview ? 'block' : 'lg:hidden'} px-4 md:px-6 pb-3`}>
+      {/* Compact Icon-Only Mobile/Tablet Glass Navigation */}
+      <div className={`${isMobilePreview ? 'block' : 'lg:hidden'} px-4 md:px-6 pt-3 pb-2`}>
         <nav
           aria-label="Primary mobile"
-          className="w-full max-w-[640px] mx-auto grid grid-cols-7 gap-1 p-1 rounded-full bg-light-primary border border-light-on-primary/20 shadow-sm"
+          className="lazu-glass-header w-full max-w-[640px] mx-auto grid grid-cols-7 gap-1 p-1 rounded-[16px]"
         >
           {NAV_TABS.map((tab) => {
             const isActive = activeModule === tab.id;
@@ -429,10 +435,10 @@ export function ShellHeader({ onOpenSearch, heroContent }: ShellHeaderProps) {
                 aria-current={isActive ? 'page' : undefined}
                 aria-label={tab.label}
                 title={tab.label}
-                className={`flex items-center justify-center h-9 rounded-full transition-colors duration-state-change ${
+                className={`flex items-center justify-center h-9 rounded-[12px] transition-all duration-state-change ${
                   isActive
-                    ? 'bg-light-surface-container-lowest text-light-primary shadow-sm'
-                    : 'text-light-on-primary hover:bg-light-primary-container'
+                    ? 'bg-white/22 text-white border border-white/35 shadow-sm'
+                    : 'text-white/80 border border-transparent hover:bg-white/12 hover:text-white'
                 }`}
               >
                 <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
@@ -445,7 +451,7 @@ export function ShellHeader({ onOpenSearch, heroContent }: ShellHeaderProps) {
       </div>
 
       {/* Hero Greeting / Module Title Band */}
-      {heroContent}
+      <div className="pt-2 md:pt-3">{heroContent}</div>
     </div>
   );
 }

@@ -175,7 +175,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-lg rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-4 shadow-xl flex flex-col gap-3">
+      <div className="w-full max-w-lg rounded-2xl lazu-glass-popover p-4 flex flex-col gap-3">
         <div className="flex items-center gap-2.5 border-b border-light-outline-variant/50 dark:border-dark-outline-variant/50 pb-3">
           <span
             className="material-symbols-outlined text-[20px] text-light-primary dark:text-dark-primary"

@@ -8,6 +8,7 @@ import {
   MOOD_META_MAP,
   OVERVIEW_MONTHLY_WELLNESS,
   OVERVIEW_WEEKLY_WELLNESS,
+  parseLocalDateKey,
 } from '../data/defaults';
 import type { MoodType } from '../types/lazuverse';
 
@@ -129,6 +130,7 @@ export function OverviewView() {
     signInWithGoogle,
     setActiveModule,
     isMobilePreview,
+    todayDateKey,
   } = useLazu();
   const [timeframe, setTimeframe] = useState<'Monthly' | 'Weekly'>('Monthly');
   const [moodDraft, setMoodDraft] = useState<MoodType>(hub.activeMood);
@@ -233,7 +235,10 @@ export function OverviewView() {
 
   const baseBars =
     timeframe === 'Monthly' ? OVERVIEW_MONTHLY_WELLNESS : OVERVIEW_WEEKLY_WELLNESS;
-  const currentMonthShort = new Date().toLocaleDateString('en-US', { month: 'short' });
+  const currentMonthShort = (parseLocalDateKey(todayDateKey) ?? new Date()).toLocaleDateString(
+    'en-US',
+    { month: 'short' }
+  );
   const chartBars = baseBars.map((bar, idx) =>
     idx === baseBars.length - 1
       ? {

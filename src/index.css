@@ -2,25 +2,26 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-success: #0F7657;
+  --color-success: #18A97C;
   --color-on-success: #FFFFFF;
   --color-success-container: #E3F6EE;
   --color-on-success-container: #0B5B43;
 
-  --color-warning: #925400;
+  --color-warning: #D98A1A;
   --color-on-warning: #FFFFFF;
   --color-warning-container: #FFF0D6;
   --color-on-warning-container: #6B3D00;
 
-  --color-light-primary: #434A77;
+  /* Light Glass palette (Frosted Daylight) */
+  --color-light-primary: #3F4E7E;
   --color-light-on-primary: #FFFFFF;
-  --color-light-primary-container: #5B6291;
-  --color-light-on-primary-container: #DFE1FF;
-  --color-light-secondary: #5D5B7D;
+  --color-light-primary-container: #5A6B9F;
+  --color-light-on-primary-container: #E8ECFF;
+  --color-light-secondary: #5B5883;
   --color-light-on-secondary: #FFFFFF;
-  --color-light-secondary-container: #DAD6FE;
-  --color-light-on-secondary-container: #5E5B7E;
-  --color-light-tertiary: #705C1D;
+  --color-light-secondary-container: rgba(218, 214, 254, 0.72);
+  --color-light-on-secondary-container: #39365E;
+  --color-light-tertiary: #7A5F1D;
   --color-light-on-tertiary: #FFFFFF;
   --color-light-tertiary-container: #C2A962;
   --color-light-on-tertiary-container: #4F3D00;
@@ -28,63 +29,64 @@
   --color-light-on-error: #FFFFFF;
   --color-light-error-container: #FFDAD6;
   --color-light-on-error-container: #93000A;
-  --color-light-background: #FAF8FF;
-  --color-light-on-background: #191B23;
-  --color-light-surface: #FAF8FF;
-  --color-light-surface-dim: #D8D9E5;
-  --color-light-surface-bright: #FAF8FF;
-  --color-light-surface-container-lowest: #FFFFFF;
-  --color-light-surface-container-low: #F2F3FE;
-  --color-light-surface-container: #ECEDF9;
-  --color-light-surface-container-high: #E7E7F3;
-  --color-light-surface-container-highest: #E1E2ED;
-  --color-light-on-surface: #191B23;
-  --color-light-surface-variant: #E3E1EC;
-  --color-light-on-surface-variant: #46464F;
-  --color-light-outline: #767680;
-  --color-light-outline-variant: #C7C5D0;
-  --color-light-inverse-surface: #2E3039;
-  --color-light-inverse-on-surface: #EFF0FC;
-  --color-light-inverse-primary: #BDC3F8;
-  --color-light-shadow: #000000;
-  --color-light-scrim: #000000;
+  --color-light-background: #DCE5F6;
+  --color-light-on-background: #17203A;
+  --color-light-surface: #DCE5F6;
+  --color-light-surface-dim: #C9D3EA;
+  --color-light-surface-bright: #F4F7FF;
+  --color-light-surface-container-lowest: rgba(255, 255, 255, 0.72);
+  --color-light-surface-container-low: rgba(255, 255, 255, 0.50);
+  --color-light-surface-container: rgba(255, 255, 255, 0.42);
+  --color-light-surface-container-high: rgba(235, 240, 255, 0.65);
+  --color-light-surface-container-highest: rgba(226, 232, 252, 0.80);
+  --color-light-on-surface: #18223D;
+  --color-light-surface-variant: rgba(220, 226, 248, 0.75);
+  --color-light-on-surface-variant: #445072;
+  --color-light-outline: rgba(63, 78, 126, 0.36);
+  --color-light-outline-variant: rgba(63, 78, 126, 0.16);
+  --color-light-inverse-surface: rgba(20, 30, 58, 0.88);
+  --color-light-inverse-on-surface: #F3F6FF;
+  --color-light-inverse-primary: #C4D0FF;
+  --color-light-shadow: #1A2750;
+  --color-light-scrim: #0B1228;
 
-  --color-dark-primary: #BDC3F8;
-  --color-dark-on-primary: #262D58;
-  --color-dark-primary-container: #5B6291;
-  --color-dark-on-primary-container: #DFE1FF;
-  --color-dark-secondary: #C6C2EA;
-  --color-dark-on-secondary: #2F2D4C;
-  --color-dark-secondary-container: #4A4869;
-  --color-dark-on-secondary-container: #BCB8DF;
-  --color-dark-tertiary: #DFC47A;
-  --color-dark-on-tertiary: #3D2F00;
-  --color-dark-tertiary-container: #C2A962;
-  --color-dark-on-tertiary-container: #4F3D00;
+  /* Dark Glass palette (Midnight Navy -> Cobalt -> Twilight Indigo -> Dusty Mauve-Plum) */
+  --color-dark-primary: #E0E7FF;
+  --color-dark-on-primary: #142246;
+  --color-dark-primary-container: rgba(128, 152, 224, 0.28);
+  --color-dark-on-primary-container: #EEF2FF;
+  --color-dark-secondary: #D7CDF6;
+  --color-dark-on-secondary: #201E3D;
+  --color-dark-secondary-container: rgba(164, 146, 219, 0.22);
+  --color-dark-on-secondary-container: #EDE8FF;
+  --color-dark-tertiary: #F3D999;
+  --color-dark-on-tertiary: #2C2100;
+  --color-dark-tertiary-container: rgba(212, 179, 98, 0.26);
+  --color-dark-on-tertiary-container: #FFF3CC;
   --color-dark-error: #FFB4AB;
   --color-dark-on-error: #690005;
-  --color-dark-error-container: #93000A;
+  --color-dark-error-container: rgba(186, 26, 26, 0.34);
   --color-dark-on-error-container: #FFDAD6;
-  --color-dark-background: #11131B;
-  --color-dark-on-background: #E1E2ED;
-  --color-dark-surface: #11131B;
-  --color-dark-surface-dim: #11131B;
-  --color-dark-surface-bright: #363942;
-  --color-dark-surface-container-lowest: #0B0E16;
-  --color-dark-surface-container-low: #191B23;
-  --color-dark-surface-container: #1D1F28;
-  --color-dark-surface-container-high: #272A32;
-  --color-dark-surface-container-highest: #32343D;
-  --color-dark-on-surface: #E1E2ED;
-  --color-dark-surface-variant: #46464F;
-  --color-dark-on-surface-variant: #C7C5D0;
-  --color-dark-outline: #909099;
-  --color-dark-outline-variant: #46464F;
-  --color-dark-inverse-surface: #E1E2ED;
-  --color-dark-inverse-on-surface: #2E3039;
-  --color-dark-inverse-primary: #545B8A;
-  --color-dark-shadow: #000000;
-  --color-dark-scrim: #000000;
+  --color-dark-background: #0D1833;
+  --color-dark-on-background: #F3F6FD;
+  --color-dark-surface: #0D1833;
+  --color-dark-surface-dim: #0A1328;
+  --color-dark-surface-bright: rgba(255, 255, 255, 0.18);
+  --color-dark-surface-container-lowest: rgba(255, 255, 255, 0.06);
+  --color-dark-surface-container-low: rgba(255, 255, 255, 0.09);
+  --color-dark-surface-container: rgba(255, 255, 255, 0.08);
+  --color-dark-surface-container-high: rgba(255, 255, 255, 0.14);
+  --color-dark-surface-container-highest: rgba(255, 255, 255, 0.20);
+  --color-dark-on-surface: #F4F6FD;
+  --color-dark-surface-variant: rgba(255, 255, 255, 0.14);
+  --color-dark-on-surface-variant: #CBD5EE;
+  --color-dark-outline: rgba(255, 255, 255, 0.34);
+  --color-dark-outline-variant: rgba(255, 255, 255, 0.19);
+  --color-dark-inverse-surface: rgba(18, 28, 56, 0.88);
+  --color-dark-inverse-on-surface: #F4F6FD;
+  --color-dark-inverse-primary: #C4D0FF;
+  --color-dark-shadow: #04091B;
+  --color-dark-scrim: #050B1C;
 
   --radius-sm: 8px;
   --radius-DEFAULT: 12px;
@@ -170,11 +172,419 @@
   --text-mono-md--letter-spacing: 0px;
   --text-mono-md--font-weight: 500;
 
-  --transition-duration-state-change: 120ms;
+  --transition-duration-state-change: 140ms;
   --transition-duration-surface-enter: 220ms;
   --transition-duration-surface-exit: 150ms;
 }
 
+@layer base {
+  html {
+    color-scheme: light;
+    min-height: 100%;
+    background-color: #dce5f6;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    background-color: #0d1833;
+  }
+
+  body {
+    min-height: 100vh;
+    background: transparent;
+  }
+
+  /* Native form control readability in Dark Glass */
+  html.dark select option {
+    background-color: #162244;
+    color: #f4f6fd;
+  }
+
+  html.dark input,
+  html.dark select,
+  html.dark textarea {
+    color-scheme: dark;
+  }
+}
+
+/* ============================================================================
+   Atmospheric Glass Canvas & Floating Translucent Facets
+   ============================================================================ */
+.lazu-glass-canvas {
+  position: relative;
+  min-height: 100vh;
+  background:
+    radial-gradient(65% 55% at 8% 12%, rgba(182, 208, 255, 0.78) 0%, transparent 65%),
+    radial-gradient(58% 58% at 92% 84%, rgba(226, 184, 224, 0.70) 0%, transparent 64%),
+    radial-gradient(50% 45% at 80% 18%, rgba(173, 194, 245, 0.65) 0%, transparent 60%),
+    linear-gradient(135deg, #d7e3f7 0%, #e0e3f6 48%, #ebdbed 100%);
+  background-attachment: fixed;
+}
+
+.dark .lazu-glass-canvas {
+  background:
+    radial-gradient(62% 52% at 10% 14%, rgba(16, 40, 86, 0.92) 0%, transparent 68%),
+    radial-gradient(58% 55% at 92% 16%, rgba(44, 72, 134, 0.78) 0%, transparent 65%),
+    radial-gradient(62% 58% at 86% 86%, rgba(154, 96, 146, 0.76) 0%, transparent 66%),
+    radial-gradient(55% 48% at 24% 88%, rgba(28, 72, 118, 0.74) 0%, transparent 68%),
+    radial-gradient(46% 40% at 54% 48%, rgba(69, 68, 128, 0.48) 0%, transparent 70%),
+    linear-gradient(135deg, #0b142c 0%, #182b57 42%, #2c3566 72%, #6d4774 100%);
+  background-attachment: fixed;
+}
+
+/* Soft floating tilted glass panes behind content (mirrors reference backdrop) */
+.lazu-glass-facets {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.lazu-glass-facet {
+  position: absolute;
+  border-radius: 18px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.dark .lazu-glass-facet {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.015) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+/* ============================================================================
+   Frosted Glass Surface System
+   ============================================================================ */
+.lazu-glass-header {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.14) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  box-shadow:
+    0 10px 30px rgba(24, 38, 78, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.dark .lazu-glass-header {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  box-shadow:
+    0 12px 34px rgba(5, 11, 32, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+.lazu-hero-band {
+  background: linear-gradient(
+    145deg,
+    rgba(50, 72, 128, 0.88) 0%,
+    rgba(66, 68, 124, 0.82) 55%,
+    rgba(112, 82, 134, 0.78) 100%
+  );
+  border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 12px 36px rgba(24, 38, 78, 0.16);
+}
+
+.dark .lazu-hero-band {
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  box-shadow: none;
+}
+
+.lazu-glass-popover {
+  background: linear-gradient(
+    145deg,
+    rgba(248, 251, 255, 0.92) 0%,
+    rgba(236, 241, 255, 0.88) 100%
+  );
+  border: 1px solid rgba(63, 78, 126, 0.20);
+  backdrop-filter: blur(26px) saturate(160%);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  box-shadow:
+    0 18px 44px rgba(20, 32, 68, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.dark .lazu-glass-popover {
+  background: linear-gradient(
+    145deg,
+    rgba(28, 42, 78, 0.86) 0%,
+    rgba(20, 30, 58, 0.88) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 20px 52px rgba(4, 9, 28, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.lazu-glass-toast {
+  background: linear-gradient(
+    135deg,
+    rgba(22, 34, 68, 0.88) 0%,
+    rgba(42, 46, 88, 0.86) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow:
+    0 14px 36px rgba(4, 9, 28, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Primary frosted glass treatment applied uniformly to top-level Bento & Settings cards */
+main article.rounded-xl,
+main section.rounded-xl {
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  box-shadow:
+    0 10px 30px rgba(24, 38, 78, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  border-color: rgba(255, 255, 255, 0.58);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.dark main article.rounded-xl,
+.dark main section.rounded-xl {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.20);
+  box-shadow:
+    0 14px 36px rgba(5, 11, 32, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.dark main article.rounded-xl:hover,
+.dark main section.rounded-xl:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+/* Highlight glass cards (Hydration, Recovery Score, MCU Summary) */
+.dark main article.rounded-xl.bg-gradient-to-br {
+  background: linear-gradient(
+    145deg,
+    rgba(96, 124, 198, 0.38) 0%,
+    rgba(142, 96, 174, 0.32) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 16px 40px rgba(5, 11, 32, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+/* Subtle glossy rim for inner rounded sub-cards & TDEE selection tiles */
+.dark main button.bg-light-primary,
+.dark main a.bg-light-primary,
+.dark main span.bg-light-primary {
+  background: linear-gradient(
+    135deg,
+    rgba(116, 142, 218, 0.50) 0%,
+    rgba(138, 108, 192, 0.46) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  color: #f8faff;
+  box-shadow:
+    0 6px 18px rgba(5, 11, 32, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.dark main button.bg-light-primary:hover,
+.dark main a.bg-light-primary:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(132, 158, 232, 0.62) 0%,
+    rgba(154, 122, 208, 0.58) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.44);
+}
+
+/* Recessed translucent glass form controls in Dark Glass */
+.dark main input:not([type='checkbox']):not([type='radio']),
+.dark main select,
+.dark main textarea,
+.dark .lazu-glass-popover input:not([type='checkbox']):not([type='radio']),
+.dark .lazu-glass-popover select,
+.dark .lazu-glass-popover textarea {
+  background-color: rgba(11, 20, 44, 0.42);
+  border-color: rgba(255, 255, 255, 0.20);
+  color: #f4f6fd;
+}
+
+.dark main input::placeholder,
+.dark main textarea::placeholder,
+.dark .lazu-glass-popover input::placeholder {
+  color: rgba(203, 213, 238, 0.62);
+}
+
+.dark main input:focus,
+.dark main select:focus,
+.dark main textarea:focus {
+  border-color: rgba(214, 226, 255, 0.62);
+  box-shadow: 0 0 0 2px rgba(176, 198, 255, 0.18);
+}
+
+/* Glossy translucent buttons inside Hero & primary actions in Dark Glass */
+.dark .lazu-hero-band button.bg-light-surface-container-lowest,
+.dark .lazu-hero-band a.bg-light-surface-container-lowest,
+.dark .lazu-hero-band div.bg-light-surface-container-lowest {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.11) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  color: #f6f8ff;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 6px 20px rgba(5, 11, 32, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+.dark .lazu-hero-band button.bg-light-surface-container-lowest:hover,
+.dark .lazu-hero-band a.bg-light-surface-container-lowest:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.30) 0%,
+    rgba(255, 255, 255, 0.17) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.48);
+}
+
+.dark .lazu-hero-band .text-light-primary {
+  color: #e8eeff;
+}
+
+.dark .lazu-hero-band .text-light-on-surface {
+  color: #f6f8ff;
+}
+
+.dark .lazu-hero-band .text-light-on-surface-variant {
+  color: #d6def5;
+}
+
+.dark .lazu-hero-band .text-light-on-primary {
+  color: #f6f8ff;
+}
+
+.dark .lazu-hero-band .text-light-on-primary-container {
+  color: #d6def5;
+}
+
+/* Primary CTA glass buttons inside modals & popovers */
+.dark .lazu-glass-popover button.bg-light-primary,
+.dark .fixed.inset-0.z-50 button.bg-light-primary {
+  background: linear-gradient(
+    135deg,
+    rgba(116, 142, 218, 0.56) 0%,
+    rgba(138, 108, 192, 0.52) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  color: #f8faff;
+}
+
+/* Glossy white highlight chips on dark accent cards */
+.dark article.bg-gradient-to-br button.bg-light-surface-container-lowest,
+.dark article.bg-gradient-to-br span.bg-light-surface-container-lowest {
+  background: rgba(255, 255, 255, 0.20);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  color: #f8faff;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.dark article.bg-gradient-to-br button.bg-light-surface-container-lowest:hover {
+  background: rgba(255, 255, 255, 0.30);
+}
+
+/* Frosted modal overlays */
+.fixed.inset-0.z-50 {
+  background-color: rgba(6, 12, 30, 0.58);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.fixed.inset-0.z-50 > div {
+  backdrop-filter: blur(26px) saturate(155%);
+  -webkit-backdrop-filter: blur(26px) saturate(155%);
+}
+
+.dark .fixed.inset-0.z-50 > div {
+  background: linear-gradient(
+    145deg,
+    rgba(28, 42, 78, 0.88) 0%,
+    rgba(20, 30, 58, 0.90) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 24px 60px rgba(4, 9, 28, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+/* Semantic badge readability on frosted dark glass */
+.dark .bg-success-container {
+  background-color: rgba(28, 178, 126, 0.22);
+  border: 1px solid rgba(94, 234, 184, 0.32);
+}
+
+.dark .text-on-success-container {
+  color: #8af5cf;
+}
+
+.dark .bg-warning-container {
+  background-color: rgba(245, 166, 35, 0.22);
+  border: 1px solid rgba(253, 211, 122, 0.34);
+}
+
+.dark .text-on-warning-container {
+  color: #ffd98a;
+}
+
+.dark .bg-error-container\/60,
+.dark .bg-light-error-container {
+  background-color: rgba(229, 72, 77, 0.24);
+  border: 1px solid rgba(255, 160, 158, 0.34);
+}
+
+.dark .text-on-error-container,
+.dark .text-light-error-container {
+  color: #ffc5c2;
+}
+
+/* Subtle hover surface inside glass tables & cards */
+.dark table thead tr {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.dark table tbody {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.dark table tfoot tr {
+  background-color: rgba(255, 255, 255, 0.09);
+}
+
+/* Keep icons aligned properly */
 .material-symbols-outlined,
 .material-symbols-rounded,
 .material-symbols-sharp,
@@ -197,4 +607,12 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .lazu-glass-facet {
+    transition: none !important;
+    animation: none !important;
+  }
 }

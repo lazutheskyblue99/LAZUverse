@@ -17,6 +17,7 @@ function HubContent() {
 
   const [fitLogModalOpen, setFitLogModalOpen] = useState(false);
   const [dietQuickOpen, setDietQuickOpen] = useState(false);
+  const [dietAgentFocusSignal, setDietAgentFocusSignal] = useState(0);
   const [healthQuickOpen, setHealthQuickOpen] = useState(false);
   const [healthModalOpen, setHealthModalOpen] = useState(false);
   const [feelingQuickOpen, setFeelingQuickOpen] = useState(false);
@@ -48,6 +49,7 @@ function HubContent() {
           <DietHero
             quickOpen={dietQuickOpen}
             onToggleQuick={() => setDietQuickOpen((prev) => !prev)}
+            onFocusAgent={() => setDietAgentFocusSignal((prev) => prev + 1)}
           />
         );
       case 'med':
@@ -89,6 +91,7 @@ function HubContent() {
           <DietView
             quickOpen={dietQuickOpen}
             onCloseQuick={() => setDietQuickOpen(false)}
+            agentFocusSignal={dietAgentFocusSignal}
           />
         );
       case 'med':
@@ -124,7 +127,7 @@ function HubContent() {
   };
 
   const shellContent = (
-    <div className="min-h-screen flex flex-col bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body">
+    <div className="relative z-10 min-h-screen flex flex-col text-light-on-surface dark:text-dark-on-surface font-body">
       <ShellHeader
         onOpenSearch={() => setSearchOpen(true)}
         heroContent={renderHero()}
@@ -135,14 +138,56 @@ function HubContent() {
 
   return (
     <div
-      className={
-        isMobilePreview
-          ? 'min-h-screen bg-light-surface-container-high dark:bg-dark-background py-6 px-4'
-          : ''
-      }
+      className={`lazu-glass-canvas ${
+        isMobilePreview ? 'py-6 px-4' : ''
+      }`}
     >
+      {/* Subtle floating translucent glass facets matching reference backdrop */}
+      <div className="lazu-glass-facets" aria-hidden="true">
+        <div
+          className="lazu-glass-facet"
+          style={{
+            top: '8%',
+            left: '-1.5%',
+            width: '92px',
+            height: '132px',
+            transform: 'rotate(-16deg)',
+          }}
+        />
+        <div
+          className="lazu-glass-facet"
+          style={{
+            top: '36%',
+            right: '3%',
+            width: '78px',
+            height: '116px',
+            transform: 'rotate(14deg)',
+          }}
+        />
+        <div
+          className="lazu-glass-facet"
+          style={{
+            bottom: '12%',
+            left: '6%',
+            width: '68px',
+            height: '100px',
+            transform: 'rotate(18deg)',
+          }}
+        />
+        <div
+          className="lazu-glass-facet"
+          style={{
+            bottom: '18%',
+            right: '-2%',
+            width: '108px',
+            height: '148px',
+            transform: 'rotate(-12deg)',
+          }}
+        />
+      </div>
+
       {isMobilePreview ? (
-        <div className="max-w-[420px] mx-auto rounded-[28px] overflow-hidden shadow-2xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface">
+        <div className="relative z-10 max-w-[420px] mx-auto rounded-[28px] overflow-hidden shadow-2xl border border-white/25 dark:border-white/20 lazu-glass-canvas">
           {shellContent}
         </div>
       ) : (
@@ -155,7 +200,7 @@ function HubContent() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-light-inverse-surface dark:bg-dark-inverse-surface text-light-inverse-on-surface dark:text-dark-inverse-on-surface shadow-lg"
+          className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 px-4 py-2.5 rounded-full lazu-glass-toast text-light-inverse-on-surface dark:text-dark-inverse-on-surface"
         >
           <span className="material-symbols-outlined text-[18px] text-success" aria-hidden="true">
             check_circle

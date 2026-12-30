@@ -3,6 +3,7 @@ import { db } from './index.ts';
 import {
   activityHistory,
   cvItems,
+  dietLogs,
   gymPlans,
   hubProfiles,
   medicalRecords,
@@ -14,9 +15,12 @@ import {
 import type {
   ActivityHistoryEntry,
   ActivityModule,
+  BiologicalSex,
   CvItem,
+  DietLogEntry,
   GymPlan,
   HubState,
+  MedicalCategory,
   MedicalRecord,
   MedicalStatus,
   MoodType,
@@ -37,6 +41,7 @@ export interface WorkspacePayload {
   cvItems: CvItem[];
   targets: TargetGoal[];
   activityHistory?: ActivityHistoryEntry[];
+  dietLogs?: DietLogEntry[];
 }
 
 export async function getOrCreateUser(uid: string, email: string, displayName?: string | null) {
@@ -79,6 +84,7 @@ export async function getUserWorkspace(uid: string): Promise<WorkspacePayload | 
       cvRows,
       targetRows,
       historyRows,
+      dietLogRows,
     ] = await Promise.all([
       db.select().from(hubProfiles).where(eq(hubProfiles.userId, dbUser.id)).limit(1),
       db.select().from(workouts).where(eq(workouts.userId, dbUser.id)).orderBy(asc(workouts.id)),
@@ -100,6 +106,11 @@ export async function getUserWorkspace(uid: string): Promise<WorkspacePayload | 
         .from(activityHistory)
         .where(eq(activityHistory.userId, dbUser.id))
         .orderBy(desc(activityHistory.timestampMs)),
+      db
+        .select()
+        .from(dietLogs)
+        .where(eq(dietLogs.userId, dbUser.id))
+        .orderBy(desc(dietLogs.dateKey)),
     ]);
 
     const profile = hubRows[0];
@@ -124,6 +135,7 @@ export async function getUserWorkspace(uid: string): Promise<WorkspacePayload | 
       dietPlanLabel: profile.dietPlanLabel,
       waterLiters: profile.waterLiters,
       hydrationDate: profile.hydrationDate ?? undefined,
+      nutritionDate: profile.nutritionDate ?? undefined,
       bp: profile.bp,
       hr: profile.hr,
       spo2: profile.spo2,
@@ -131,6 +143,14 @@ export async function getUserWorkspace(uid: string): Promise<WorkspacePayload | 
       glucose: profile.glucose,
       hba1c: profile.hba1c,
       chol: profile.chol,
+      ...(profile.age != null ? { age: profile.age } : {}),
+      ...(profile.gender === 'Laki-laki' || profile.gender === 'Perempuan'
+        ? { gender: profile.gender as BiologicalSex }
+        : {}),
+      ...(profile.heightCm != null ? { heightCm: profile.heightCm } : {}),
+      ...(profile.weightKg != null ? { weightKg: profile.weightKg } : {}),
+      ...(profile.waistCm != null ? { waistCm: profile.waistCm } : {}),
+      ...(profile.routineDate ? { routineDate: profile.routineDate } : {}),
       activeMood: profile.activeMood as MoodType,
       energyLevel: profile.energyLevel,
       activeBurnBase: profile.activeBurnBase,
@@ -147,6 +167,7 @@ export async function getUserWorkspace(uid: string): Promise<WorkspacePayload | 
         calories: row.calories,
         minutes: row.minutes,
         status: row.status as WorkoutStatus,
+        ...(row.workoutDate ? { workoutDate: row.workoutDate } : {}),
       })),
       gymPlans: gymPlanRows.map((row) => ({
         id: row.externalId,
@@ -161,12 +182,21 @@ export async function getUserWorkspace(uid: string): Promise<WorkspacePayload | 
       medicalRecords: medicalRows.map((row) => ({
         id: row.externalId,
         ownerId: uid,
-        category: row.category as 'biomarker' | 'history',
+        category: row.category as MedicalCategory,
         title: row.title,
         details: row.details,
         status: row.status as MedicalStatus,
         icon: row.icon,
         badgeLabel: row.badgeLabel,
+        ...(row.recordDate ? { recordDate: row.recordDate } : {}),
+        ...(row.resultValue != null ? { resultValue: row.resultValue } : {}),
+        ...(row.standardValue != null ? { standardValue: row.standardValue } : {}),
+        ...(row.unit ? { unit: row.unit } : {}),
+        ...(row.weightKg != null ? { weightKg: row.weightKg } : {}),
+        ...(row.waistCm != null ? { waistCm: row.waistCm } : {}),
+        ...(row.bloodPressure ? { bloodPressure: row.bloodPressure } : {}),
+        ...(row.complaint ? { complaint: row.complaint } : {}),
+        ...(row.diagnosis ? { diagnosis: row.diagnosis } : {}),
       })),
       reflections: reflectionRows.map((row) => ({
         id: row.externalId,
@@ -204,6 +234,16 @@ export async function getUserWorkspace(uid: string): Promise<WorkspacePayload | 
         dateKey: row.dateKey,
         timeLabel: row.timeLabel,
         timestampMs: row.timestampMs,
+      })),
+      dietLogs: dietLogRows.map((row) => ({
+        id: row.dateKey,
+        ownerId: uid,
+        dateKey: row.dateKey,
+        calories: row.calories,
+        protein: row.protein,
+        carbs: row.carbs,
+        fats: row.fats,
+        waterLiters: row.waterLiters,
       })),
     };
   } catch (error) {
@@ -244,6 +284,7 @@ export async function syncUserWorkspace(
           dietPlanLabel: hub.dietPlanLabel,
           waterLiters: hub.waterLiters,
           hydrationDate: hub.hydrationDate ?? null,
+          nutritionDate: hub.nutritionDate ?? null,
           bp: hub.bp,
           hr: hub.hr,
           spo2: hub.spo2,
@@ -251,6 +292,12 @@ export async function syncUserWorkspace(
           glucose: hub.glucose,
           hba1c: hub.hba1c,
           chol: hub.chol,
+          age: hub.age ?? null,
+          gender: hub.gender ?? null,
+          heightCm: hub.heightCm ?? null,
+          weightKg: hub.weightKg ?? null,
+          waistCm: hub.waistCm ?? null,
+          routineDate: hub.routineDate ?? null,
           activeMood: hub.activeMood,
           energyLevel: hub.energyLevel,
           activeBurnBase: hub.activeBurnBase,
@@ -277,6 +324,7 @@ export async function syncUserWorkspace(
             dietPlanLabel: hub.dietPlanLabel,
             waterLiters: hub.waterLiters,
             hydrationDate: hub.hydrationDate ?? null,
+            nutritionDate: hub.nutritionDate ?? null,
             bp: hub.bp,
             hr: hub.hr,
             spo2: hub.spo2,
@@ -284,6 +332,12 @@ export async function syncUserWorkspace(
             glucose: hub.glucose,
             hba1c: hub.hba1c,
             chol: hub.chol,
+            age: hub.age ?? null,
+            gender: hub.gender ?? null,
+            heightCm: hub.heightCm ?? null,
+            weightKg: hub.weightKg ?? null,
+            waistCm: hub.waistCm ?? null,
+            routineDate: hub.routineDate ?? null,
             activeMood: hub.activeMood,
             energyLevel: hub.energyLevel,
             activeBurnBase: hub.activeBurnBase,
@@ -303,6 +357,7 @@ export async function syncUserWorkspace(
             calories: w.calories,
             minutes: w.minutes,
             status: w.status,
+            workoutDate: w.workoutDate ?? null,
           }))
         );
       }
@@ -335,6 +390,15 @@ export async function syncUserWorkspace(
             status: m.status,
             icon: m.icon,
             badgeLabel: m.badgeLabel,
+            recordDate: m.recordDate ?? null,
+            resultValue: m.resultValue ?? null,
+            standardValue: m.standardValue ?? null,
+            unit: m.unit ?? null,
+            weightKg: m.weightKg ?? null,
+            waistCm: m.waistCm ?? null,
+            bloodPressure: m.bloodPressure ?? null,
+            complaint: m.complaint ?? null,
+            diagnosis: m.diagnosis ?? null,
           }))
         );
       }
@@ -397,6 +461,23 @@ export async function syncUserWorkspace(
               dateKey: h.dateKey,
               timeLabel: h.timeLabel,
               timestampMs: h.timestampMs,
+            }))
+          );
+        }
+      }
+
+      if (Array.isArray(payload.dietLogs)) {
+        await tx.delete(dietLogs).where(eq(dietLogs.userId, dbUser.id));
+        if (payload.dietLogs.length > 0) {
+          await tx.insert(dietLogs).values(
+            payload.dietLogs.map((d) => ({
+              userId: dbUser.id,
+              dateKey: d.dateKey,
+              calories: d.calories,
+              protein: d.protein,
+              carbs: d.carbs,
+              fats: d.fats,
+              waterLiters: d.waterLiters,
             }))
           );
         }
